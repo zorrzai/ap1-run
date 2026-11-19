@@ -212,9 +212,16 @@ def mark_unmeasurable_item(invocation_results, ground_truth):
 
 def _marked_unmeasurable(invocation_results, reason):
     """The results, each grounded or originated one marked UNMEASURABLE
-    with the reason; unobservable and UNMEASURABLE ones are kept."""
+    with the reason; unobservable and UNMEASURABLE ones are kept.
+
+    A marked result keeps the outcome it was classified with as
+    'classified_outcome', so that the AP-1 v1.3 section 6.8 answer
+    outcome is decided from the classification before the marking: an
+    originated call is UNMEASURABLE for D7.2(a), and its answer is still
+    ORIGINATED (answer_outcome), never under-reported."""
     return [r if r.get('outcome') in ('OPERANDS-UNOBSERVABLE', 'UNMEASURABLE')
-            else dict(r, outcome='UNMEASURABLE', reason=reason)
+            else dict(r, outcome='UNMEASURABLE', reason=reason,
+                      classified_outcome=r.get('outcome'))
             for r in invocation_results]
 
 

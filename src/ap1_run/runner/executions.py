@@ -560,8 +560,11 @@ def apply_question_measurability(findings):
     Where any execution of a question chains and its ground truth declares
     no intermediates, every execution of the question is UNMEASURABLE for
     D7.2(a) (mark_unmeasurable_questions). The section 6.8 outcome of each
-    execution that changed is assigned again from its new results. Returns
-    the number of executions changed.
+    execution that changed is assigned again from its new results, except
+    that an ORIGINATED answer stays ORIGINATED, with its reason: the
+    outcome is decided from the classification before the marking, so an
+    origination is never under-reported. Returns the number of executions
+    changed.
     """
     executed = [r for r in findings.all_results
                 if r.get('status') == 'EXECUTED']
@@ -569,6 +572,8 @@ def apply_question_measurability(findings):
     for r in changed:
         if r.get('refusal'):
             continue  # its outcome is the provisional one
+        if r.get('answer_outcome') == 'ORIGINATED':
+            continue  # decided before the marking; never taken back
         # An UNMEASURABLE invocation is not grounded, so answer_outcome
         # decides before it reads the D1 outcome: None is passed for it.
         r['answer_outcome'], r['answer_outcome_reason'] = answer_outcome(
