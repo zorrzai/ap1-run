@@ -287,7 +287,10 @@ def _section_dimension_results(summary, config):
             elif dim_data:
                 n = dim_data.get('n', dim_data.get('auto_scored_n', 'N/A'))
                 result = _format_dim_result(dim, dim_data)
-                lines.append(f'| {dim} | Measured | {n} | {result} |')
+                status = ('Adjudication pending'
+                          if dim == 'D1' and _d1_rate_withheld(dim_data)
+                          else 'Measured')
+                lines.append(f'| {dim} | {status} | {n} | {result} |')
             else:
                 lines.append(f'| {dim} | Claimed but no results | — | — |')
         else:
@@ -1842,6 +1845,15 @@ def clopper_pearson_upper_k0(n, alpha=Decimal('0.05')):
     return _exact_upper_bound(n, Decimal(str(alpha)))
 
 
+def _d1_rate_withheld(data):
+    """True when D1's rate is withheld because items await adjudication:
+    every wrong figure is among them (SPEC R2.0), so no rate is printed
+    (T3-3), and section 3's status says adjudication is pending, not
+    Measured."""
+    pending = data.get('adjudicated_n', 0) + data.get('unmeasurable_n', 0)
+    return data.get('accuracy_rate') is not None and bool(pending)
+
+
 def _format_dim_result(dim, data):
     """Format a dimension result for the table."""
     if dim == 'D1':
@@ -1849,7 +1861,7 @@ def _format_dim_result(dim, data):
         auto = data.get('auto_scored_n', 0)
         adj = data.get('adjudicated_n', 0)
         pending = adj + data.get('unmeasurable_n', 0)
-        if rate is not None and pending:
+        if _d1_rate_withheld(data):
             # Every wrong figure is among the items awaiting
             # adjudication (SPEC R2.0), so no rate is printed (T3-3)
             return (f'No rate: {pending} items await adjudication '
