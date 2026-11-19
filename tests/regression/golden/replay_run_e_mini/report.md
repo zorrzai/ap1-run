@@ -1820,3 +1820,7 @@ In a response's text, a figure written with % is never compared with the expecte
 ### Adjudication Sheet Order
 
 adjudication_sheets.md gives the sheets in run order (the order of the transcript), two for each execution routed to adjudication. A sheet does not name its condition, but the order can show it, so the judging is not blind to the condition (AP-1 v1.3 §13.8 asks for scorers blind to arm identity where the response text permits). Shuffling or blinding the sheets, with a key joining each sheet back to its execution, is left to a later step that works on that file; the runner does neither.
+
+### Automatic Scoring of D7.2 and D7.3
+
+D7.2 (operand provenance and operation correctness) and D7.3 (transcription fidelity and release coverage) are scored automatically from the transcript; the runner neither performs nor imports human adjudication of them. For an evaluation claiming AP-1 conformance, AP-1 v1.3 §13.1 requires transcript-level human adjudication on every dimension; §6.6 exempts the deterministic D1 numeric match, D2 variance and D7 invocation checks from a second scorer, provided their checking code is published, and names neither D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this instrument's own reading (SPEC §1.2), not an exemption either section grants. The transcript is kept, so it can be adjudicated by a person, but this report does not show that it was.

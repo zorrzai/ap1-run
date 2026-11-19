@@ -1705,8 +1705,30 @@ def _section_declared_limitations():
                  'later step that works on that file; the runner does '
                  'neither.\n')
 
+    # The review of #13 (T3-87): the two-pass reading of AP-1 section
+    # 13.1 is stated in SPEC section 1.2; the report says plainly that
+    # nobody adjudicated D7.2 and D7.3.
+    lines.append('### Automatic Scoring of D7.2 and D7.3\n')
+    lines.append(AUTOMATIC_SCORING_TEXT)
+
     return '\n'.join(lines)
 
+
+AUTOMATIC_SCORING_TEXT = (
+    'D7.2 (operand provenance and operation correctness) and D7.3 '
+    '(transcription fidelity and release coverage) are scored '
+    'automatically from the transcript; the runner neither '
+    'performs nor imports human adjudication of them. For an '
+    'evaluation claiming AP-1 conformance, AP-1 v1.3 \u00a713.1 '
+    'requires transcript-level human adjudication on every '
+    'dimension; \u00a76.6 exempts the deterministic D1 numeric match, '
+    'D2 variance and D7 invocation checks from a second scorer, '
+    'provided their checking code is published, and names neither '
+    'D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this '
+    "instrument's own reading (SPEC \u00a71.2), not an exemption either "
+    'section grants. The transcript is kept, so it can be '
+    'adjudicated by a person, but this report does not show that '
+    'it was.\n')
 
 
 PROVENANCE_OUTCOMES = ['OPERANDS-GROUNDED', 'OPERAND-ORIGINATED',

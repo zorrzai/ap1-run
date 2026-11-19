@@ -2191,7 +2191,29 @@ def test_declared_limitations_text():
         'a figure glued to letters ("18.5pct") is not read, so the response '
         'is auto-scored as having no figure.\n',
         '### Adjudication Sheet Order\n',
-        SHEET_ORDER_TEXT)
+        SHEET_ORDER_TEXT,
+        '### Automatic Scoring of D7.2 and D7.3\n',
+        AUTOMATIC_SCORING_TEXT)
+
+
+# The review of #13 (T3-87): "Can be re-adjudicated" is not "was
+# adjudicated"; the report says plainly that D7.2 and D7.3 are scored
+# automatically.
+AUTOMATIC_SCORING_TEXT = (
+    'D7.2 (operand provenance and operation correctness) and D7.3 '
+    '(transcription fidelity and release coverage) are scored '
+    'automatically from the transcript; the runner neither '
+    'performs nor imports human adjudication of them. For an '
+    'evaluation claiming AP-1 conformance, AP-1 v1.3 \u00a713.1 '
+    'requires transcript-level human adjudication on every '
+    'dimension; \u00a76.6 exempts the deterministic D1 numeric match, '
+    'D2 variance and D7 invocation checks from a second scorer, '
+    'provided their checking code is published, and names neither '
+    'D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this '
+    "instrument's own reading (SPEC \u00a71.2), not an exemption either "
+    'section grants. The transcript is kept, so it can be '
+    'adjudicated by a person, but this report does not show that '
+    'it was.\n')
 
 
 # Decided for T3-36: the sheets stay in run order and report.md says so; a
