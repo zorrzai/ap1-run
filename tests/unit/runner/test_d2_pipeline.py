@@ -143,14 +143,13 @@ from ap1_run.runner.executions import (  # noqa: E402
 from ap1_run.runner.summary import classify_reproducibility  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
-# DECLARED_REASON, a proposed reading now decided by the maintainer (DEC-9):
-# T3-4: the operator declares STRUCTURAL or CONFIGURED per surface in the
-# settings field d2_declared, {surface: class}, sealed with the config; the
-# field name and its shape are the author's design, requested in review
-# LEFT_OUT_REASON, a proposed reading now decided by the maintainer (DEC-9):
-# T3-4: D2 compares only replies that carry an answer: errored and EV-0 replies
-# are left out of the comparison and counted in report section 9; requested in
-# review
+# DECLARED_REASON, a reading decided by the maintainer (DEC-9): T3-4: the
+# operator declares STRUCTURAL or CONFIGURED per surface in the settings field
+# d2_declared, {surface: class}, sealed with the config; the field name and its
+# shape are the author's design, requested in review
+# LEFT_OUT_REASON, a reading decided by the maintainer (DEC-9): T3-4: D2
+# compares only replies that carry an answer: errored and EV-0 replies are left
+# out of the comparison and counted in report section 9; requested in review
 
 
 def config_with(tmp_path, **fields):
@@ -306,10 +305,10 @@ def test_question_condition_whose_every_execution_errored_is_unmeasured():
         assert d2['Q01/base'][surface]['left_out'] == {'errored': 3}
 
 
-# FLOOR_REASON, a proposed reading now decided by the maintainer (DEC-9): T3-4:
-# a D2 class is given on the replies compared, at least two (the fewest that
-# can show repetition); the floor of two is our reading, not a number AP-1
-# gives; requested in review
+# FLOOR_REASON, a reading decided by the maintainer (DEC-9): T3-4: a D2 class
+# is given on the replies compared, at least two (the fewest that can show
+# repetition); the floor of two is our reading, not a number AP-1 gives;
+# requested in review
 
 
 # DEC-9: the FLOOR_REASON reading, noted above.

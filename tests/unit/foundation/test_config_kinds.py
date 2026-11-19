@@ -22,10 +22,9 @@ from ap1_run.foundation.config import (
 REPO = Path(__file__).resolve().parents[3]
 AP1_V13 = REPO / 'reference' / 'AP-1_v1.3_DRAFT_FOR_COMMENT.md'
 
-# A proposed SPEC change, now decided by the maintainer (DEC-9): D5/D6
-# kinds: the fixed names, kinds defined in the questions file, refusal of
-# undefined labels and the "not a full AP-1 result" line are a SPEC R0.1
-# change of the author's, for the maintainer
+# A SPEC change decided by the maintainer (DEC-9): D5/D6 kinds: the fixed
+# names, kinds defined in the questions file, refusal of undefined labels and
+# the "not a full AP-1 result" line are a SPEC R0.1 change
 pytestmark = [pytest.mark.finding('T3-12'), pytest.mark.req('R0.1')]
 
 # Each fixed kind's AP-1 v1.3 line (reference/), for D5 its entry in D5's

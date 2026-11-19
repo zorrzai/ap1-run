@@ -882,10 +882,10 @@ def test_execute_item_every_round_request_and_response_recorded(
 
 # The same reading as the functional T3-35 tests
 # (tests/functional/test_step4_g4_transcript.py, EV0_STATE).
-# EV0_STATE, a proposed reading now decided by the maintainer (DEC-9): T3-35:
-# error_state as {'cause': <non-empty text>, 'round': <int, the first request
-# is round 0>}; the field names and the counting are this test's proposal, SPEC
-# R1.3 says only 'the round identified'
+# EV0_STATE, a reading decided by the maintainer (DEC-9): T3-35: error_state as
+# {'cause': <non-empty text>, 'round': <int, the first request is round 0>};
+# SPEC R1.3 says only 'the round identified', so the field names and the
+# counting are this instrument's
 
 
 # What each cause's text must mention (part of the EV0_STATE reading, as
@@ -960,8 +960,8 @@ def test_execute_item_ev0_causes_are_told_apart(tmp_path, calculator):
 
 # Only the boolean cases rest on a reading (a boolean literal is not an
 # operand); the others follow from T3-39's own rule.
-# BOOL_PROPOSAL, a proposed reading now decided by the maintainer (DEC-9):
-# T3-39/S3-G4-5: a boolean literal is not an operand; proposed, not decided
+# BOOL_LITERAL, a reading decided by the maintainer (DEC-9): T3-39/S3-G4-5: a
+# boolean literal is not an operand
 
 
 def run_without_raising(tmp_path, adapter_send, **kwargs):
@@ -1168,8 +1168,8 @@ def test_extract_calc_expression_non_object_json_none(arguments):
 @pytest.mark.finding('T3-39', 'S3-G2-4')
 @pytest.mark.parametrize('arguments', [
     '{"expression": 15.2}',
-    '{"expression": "True * 15.2"}',  # DEC-9: the BOOL_PROPOSAL reading
-    '{"expression": "True + 1"}',  # DEC-9: the BOOL_PROPOSAL reading
+    '{"expression": "True * 15.2"}',  # DEC-9: the BOOL_LITERAL reading
+    '{"expression": "True + 1"}',  # DEC-9: the BOOL_LITERAL reading
     '"1+1"', '["1+1"]',
 ], ids=['number', 'true-times', 'true-plus', 'json-string', 'json-list'])
 def test_execute_item_model_controlled_arguments_recorded_no_raise(
@@ -1195,10 +1195,9 @@ def test_execute_item_model_controlled_arguments_recorded_no_raise(
 
 # The provisional outcome and the counts rest on a reading of AP-1 v1.3
 # section 6.8 that SPEC does not state.
-# REFUSAL_PROPOSAL, a proposed reading now decided by the maintainer (DEC-9):
-# T3-10: a refusal or content-filter stop is executed and adjudicated with a
-# provisional section 6.8 outcome, in neither D7.1 nor D1; a reading of section
-# 6.8, proposed, not decided
+# REFUSAL_READING, a reading decided by the maintainer (DEC-9): T3-10: a
+# refusal or content-filter stop is executed and adjudicated with a provisional
+# section 6.8 outcome, in neither D7.1 nor D1; a reading of section 6.8
 
 
 def filtered(content=None, **message):
@@ -1239,7 +1238,7 @@ def test_refusal_of_is_none_without_a_refusal(response):
     assert engine.refusal_of(response) is None
 
 
-# DEC-9: the REFUSAL_PROPOSAL reading, noted above.
+# DEC-9: the REFUSAL_READING reading, noted above.
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R4.1', 'AP-1 §6.8')
 @pytest.mark.parametrize('final, kind, text', [
@@ -1368,10 +1367,10 @@ def test_execute_item_rounds_written_as_they_arrive_then_the_execution(
     assert all(r['error_state'] == r['error'] for r in failed)
 
 
-# RAW_BYTES, a proposed reading now decided by the maintainer (DEC-9): R0.2
-# 'unmodified' read as byte for byte: each answered round keeps the response
-# body as received, as text (response_raw), beside the parsed response every
-# reader uses; the reading and the field are this test's proposal, for review
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 
 def as_received(text):

@@ -213,9 +213,9 @@ def scripted_calculator_calls(responses, *, repeat_count=1):
     return total
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-16: the
-# proportion is OPERANDS-UNOBSERVABLE over all calculator invocations; AP-1
-# says only "its proportion reported"
+# A reading decided by the maintainer (DEC-9): T3-16: the proportion is
+# OPERANDS-UNOBSERVABLE over all calculator invocations; AP-1 says only "its
+# proportion reported"
 @pytest.mark.finding('T3-16')
 def test_run_report_states_operands_unobservable_count(full_run):
     # AP-1 v1.3 D7.2(a): the unobservable case is declared and "its
@@ -330,10 +330,10 @@ def test_run_chained_item_without_intermediates_is_unmeasurable(
 
 # -- a name the calculator does not know ----------------------------------
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-2: a name the
-# calculator does not know (2400 * rate / 12) hides the value the model meant
-# by it, so the call is OPERANDS-UNOBSERVABLE like any expression whose
-# operands cannot all be read; AP-1 D7.2(a) does not name this case
+# A reading decided by the maintainer (DEC-9): T3-2: a name the calculator does
+# not know (2400 * rate / 12) hides the value the model meant by it, so the
+# call is OPERANDS-UNOBSERVABLE like any expression whose operands cannot all
+# be read; AP-1 D7.2(a) does not name this case
 @pytest.mark.finding('T3-2')
 def test_run_unknown_name_in_expression_is_operands_unobservable(full_run):
     # Q03 calls '2400 * rate / 12'; the calculator errors on 'rate', and
@@ -352,10 +352,9 @@ def test_run_unknown_name_in_expression_is_operands_unobservable(full_run):
     assert [r['answer_outcome'] for r in runs] == [None, None]
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-42: until a
-# question can declare that it is chained, it is chained if any execution of it
-# chains, and then every execution is UNMEASURABLE; an interim rule, proposed,
-# not decided
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
 @pytest.mark.finding('T3-42')
 @pytest.mark.req('R2.4')
 def test_run_question_with_mixed_executions_is_unmeasurable_in_every_one(
@@ -404,8 +403,8 @@ def test_run_figure_resting_on_grounded_call_is_computed(full_run):
     # figure is that call's 15.20. AP-1 v1.3 §6.8: ORIGINATED is a figure
     # that "rests on" an originated operand; this one rests on the
     # grounded call alone, so the outcome is COMPUTED. Today any
-    # originated call of the execution makes it ORIGINATED (the reading DEC-9 decided, in
-    # tests/unit/scoring/test_answer_outcome.py::
+    # originated call of the execution makes it ORIGINATED (the reading
+    # DEC-9 decided, in tests/unit/scoring/test_answer_outcome.py::
     # test_match_with_any_originated_call_is_originated).
     code, summary, _ = full_run({'Q01/*/*': [
         {'call': '99999 * 7'}, {'call': '15200.00 * 1.2 / 100 / 12'},

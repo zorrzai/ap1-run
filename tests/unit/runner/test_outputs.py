@@ -168,10 +168,9 @@ def test_write_outputs_writes_four_files_and_says_where(
         f'\nSummary written to {tmp_path / "smoke_summary.json"}\n')
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-42: until a
-# question can declare that it is chained, it is chained if any execution of it
-# chains, and then every execution is UNMEASURABLE; an interim rule, proposed,
-# not decided
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
 @pytest.mark.finding('T3-42')
 @pytest.mark.req('R2.4', 'R3.2')
 def test_write_outputs_sheets_show_measurability_per_question(

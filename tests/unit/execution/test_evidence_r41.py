@@ -91,10 +91,9 @@ def spec_section(text, heading, next_heading):
     return text[start:text.index(next_heading, start)]
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-22: SPEC reading,
-# decided in review: R4.1 lists three EV-3 rows as required while SPEC §10
-# declares EV-3 not built; §10 governs, so the three rows are declared
-# exceptions
+# A reading decided by the maintainer (DEC-9): T3-22: R4.1 lists three EV-3
+# rows as required while SPEC §10 declares EV-3 not built; §10 governs, so the
+# three rows are declared exceptions
 @pytest.mark.finding('T3-22')
 @pytest.mark.req('R4.1', 'R1.3.1')
 def test_r41_ev3_rows_are_declared_exceptions_while_ev3_is_not_built():

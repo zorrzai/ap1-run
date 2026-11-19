@@ -326,9 +326,9 @@ def test_score_run_calls(p, capsys):
                       'd2', 'summary', 'scoring_report', 'attach', 'outputs']
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-32: D1 counts the
-# base condition only; AP-1 v1.3 D1 does not say which condition it uses, and
-# the instruction-removed repeats exist for D7
+# A reading decided by the maintainer (DEC-9): T3-32: D1 counts the base
+# condition only; AP-1 v1.3 D1 does not say which condition it uses, and the
+# instruction-removed repeats exist for D7
 @pytest.mark.finding('T3-32')
 def test_score_run_d1_instruction_removed_incorrect_leaves_rate_and_n(
         p, monkeypatch):
@@ -353,10 +353,9 @@ def test_score_run_d1_instruction_removed_incorrect_leaves_rate_and_n(
             d1['correct'], d1['incorrect']) == (1, 2, 2, 2, 0)
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-4: the operator
-# declares STRUCTURAL or CONFIGURED per surface in the settings field
-# d2_declared, sealed with the config; the field is the author's design,
-# requested in review
+# A reading decided by the maintainer (DEC-9): T3-4: the operator declares
+# STRUCTURAL or CONFIGURED per surface in the settings field d2_declared,
+# sealed with the config; the field is the author's design, requested in review
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('R2.2')
 def test_score_run_passes_d2_the_operators_declaration(p):
@@ -369,9 +368,9 @@ def test_score_run_passes_d2_the_operators_declaration(p):
                                           'prose': 'STRUCTURAL'}
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-4: D2 compares
-# only replies that carry an answer: errored and EV-0 replies are left out of
-# the comparison and counted; requested in review
+# A reading decided by the maintainer (DEC-9): T3-4: D2 compares only replies
+# that carry an answer: errored and EV-0 replies are left out of the comparison
+# and counted; requested in review
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('R2.2')
 def test_score_run_passes_d2_the_evidence_and_the_errored_count(p):

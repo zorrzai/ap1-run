@@ -1359,9 +1359,8 @@ def test_verify_seal_doi_on_one_side_only_named_as_mismatch(
 # (.gitattributes: "reference/** -text"), so it stays raw bytes.
 
 # Only the BOM cases rest on a reading; CRLF is T3-50's own case (DEC-6
-# lists T3-50, line endings). BOM_PROPOSAL, a proposed reading now decided by
-# the maintainer (DEC-9): T3-50: a BOM, like CRLF, does not change the text
-# input hash; a proposed normalisation
+# lists T3-50, line endings). The reading, decided by the maintainer (DEC-9):
+# T3-50: a BOM, like CRLF, does not change the text input hash.
 
 LF_TEXT = b'{"accounts": [\n  "a"\n]}\n'
 VARIANTS = {'crlf': LF_TEXT.replace(b'\n', b'\r\n'),

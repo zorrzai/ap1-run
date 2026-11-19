@@ -1549,11 +1549,11 @@ def test_dimension_results_d2_row_counts_questions_and_classes():
                        'below AP-1 D2\'s 10 \u00d7 50 (\u00a79) |')
 
 
-# RUN_COUNT_REASON, a proposed reading now decided by the maintainer (DEC-9):
-# T3-4: any run count is accepted; report sections 3 and 9 give D2's n
-# (questions x runs) and say in one line when a run is below AP-1 D2's 10
-# questions x 50 runs; the minimum is reported, not enforced, as requested in
-# review; the line's words are the author's
+# RUN_COUNT_REASON, a reading decided by the maintainer (DEC-9): T3-4: any run
+# count is accepted; report sections 3 and 9 give D2's n (questions x runs) and
+# say in one line when a run is below AP-1 D2's 10 questions x 50 runs; the
+# minimum is reported, not enforced, as requested in review; the line's words
+# are the author's
 
 
 def d2_run(questions, runs):
@@ -1667,10 +1667,10 @@ def test_dimension_results_d1_per_category_with_interval():
         ''))
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-32: a question
-# with no category is listed under the D1 table as not in any category, with
-# the count, and the run goes ahead; AP-1 D1 asks for results per category and
-# says nothing of a question with none
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_the_question_not_in_any_category():
@@ -1689,10 +1689,10 @@ def test_dimension_results_d1_lists_the_question_not_in_any_category():
         ''))
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-32: a question
-# with no category is listed under the D1 table as not in any category, with
-# the count, and the run goes ahead; AP-1 D1 asks for results per category and
-# says nothing of a question with none
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_questions_not_in_any_category_alone():
@@ -2204,10 +2204,10 @@ SHEET_ORDER_TEXT = (
     'the runner does neither.\n')
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-36: the sheets
-# stay in run order and the report says the judging is not blind to the
-# condition; a shuffle, blinding and key file are left to a later post-process
-# (the author's decision, not SPEC's)
+# A reading decided by the maintainer (DEC-9): T3-36: the sheets stay in run
+# order and the report says the judging is not blind to the condition; a
+# shuffle, blinding and key file are left to a later post-process (the author's
+# decision, not SPEC's)
 @pytest.mark.finding('T3-36')
 @pytest.mark.req('AP-1 §13.8', 'R3.2')
 def test_report_states_adjudication_sheets_are_in_run_order():
@@ -2759,9 +2759,8 @@ def test_scoring_proportions_d1_total_is_n_with_unmeasurable_shown():
     assert re.search(r'nmeasurable: 1\b', text), text
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): V12-n: v1.2
-# behaviour alongside v1.3 is the author's proposal; field and key names are
-# the fix's
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5', 'R3.3')
 def test_d73_reports_count_of_exact_rounded_under_declared_policy():
@@ -2865,11 +2864,11 @@ def _shown(value):
     return out
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-32: the summary
-# carries D1 per category as d1_results['by_category'][category] in the shape
+# A reading decided by the maintainer (DEC-9): T3-32: the summary carries D1
+# per category as d1_results['by_category'][category] in the shape
 # summarise_accuracy_by_category returns (n questions, correct_questions,
-# interval); the 95 % interval is Clopper-Pearson or Wilson; both are the
-# author's proposal
+# interval); the 95 % interval is Clopper-Pearson or Wilson; both are this
+# instrument's choice
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1', 'R3.3')
 def test_dimension_results_d1_per_category_with_n_and_interval():
@@ -2943,10 +2942,9 @@ def test_per_invocation_and_d73_tables_use_the_decimal_share():
     assert '| `TRANSCRIBED-ALTERED` | 1 | 0.3% |' in text
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-11: a question
-# fails if any repeat did not invoke (no decision covers the rule); each
-# failing question is listed with its NOT-INVOKED repeats out of its observed
-# repeats
+# A reading decided by the maintainer (DEC-9): T3-11: a question fails if any
+# repeat did not invoke; each failing question is listed with its NOT-INVOKED
+# repeats out of its observed repeats
 @pytest.mark.finding('T3-11')
 def test_clopper_pearson_section_lists_failing_questions_beside_k():
     # Published run F, instruction removed: k = 2 of n = 10, Q02 skipping
@@ -3145,9 +3143,9 @@ def _total_row(text):
     return int(row.split('|')[2].strip().strip('*'))
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): the listing of
-# responses with no automatic §6.8 outcome, by kind with a count, is the fix's
-# format; AP-1 v1.3 gives every response one outcome and names no such kinds
+# A reading decided by the maintainer (DEC-9): the listing of responses with no
+# automatic §6.8 outcome, by kind with a count, is the fix's format; AP-1 v1.3
+# gives every response one outcome and names no such kinds
 @pytest.mark.finding('T3-13')
 @pytest.mark.req('AP-1 §6.8', 'R3.3')
 def test_scoring_proportions_lists_responses_without_outcome_by_kind():

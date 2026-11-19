@@ -586,8 +586,8 @@ def extract_without_raising(expression):
         return None, e
 
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-39/S3-G4-5: a
-# boolean literal is not an operand (the boolean cases); proposed, not decided
+# A reading decided by the maintainer (DEC-9): T3-39/S3-G4-5: a boolean literal
+# is not an operand (the boolean cases)
 @pytest.mark.finding('T3-39')
 def test_extract_operands_boolean_literal_not_an_operand_no_raise():
     # Correct (T3-39): "True + 1"

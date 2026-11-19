@@ -106,10 +106,10 @@ RAW_BODY = ('{"model":"m","x": 15.200, "choices":[{"message":{"role":'
             '"assistant","content":"15.20 \\u2212 0.00 = 15.20 −"}}],'
             '"id": "r1"}')
 
-# RAW_BYTES, a proposed reading now decided by the maintainer (DEC-9): R0.2
-# 'unmodified' read as byte for byte: each answered round keeps the response
-# body as received, as text (response_raw), beside the parsed response every
-# reader uses; the reading and the field are this test's proposal, for review
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 
 # DEC-9: the RAW_BYTES reading, noted above.

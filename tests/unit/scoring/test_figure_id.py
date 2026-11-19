@@ -114,11 +114,9 @@ def test_identify_figure_structured_field_skips_tolerance_check():
     assert r['released_figure'] == D('999')
 
 
-# STEP_ORDER, a proposed reading now decided by the maintainer (DEC-9): T3-75:
-# R2.0 steps 2 (decline) and 3 (lookup collision) are applied before step 1
-# (structured field), as step 3's "never auto-scored" and its verification
-# clause require; SPEC lists step 1 first, and the maintainer has not decided
-# the order
+# STEP_ORDER, a reading decided by the maintainer (DEC-9): T3-75: R2.0 steps 2
+# (decline) and 3 (lookup collision) are applied before step 1 (structured
+# field), as step 3's "never auto-scored" and its verification clause require
 
 
 # DEC-9: the STEP_ORDER reading, noted above.
@@ -500,9 +498,8 @@ def test_identify_figure_extractor_returning_nothing_is_auto_no_figure():
 # --- Step 4: correct behaviour (failing until fixed) ---
 # xfail(strict=True) until the fix.
 
-# Proposed reading, now decided by the maintainer (DEC-9): T3-3: R2.0 step 4
-# changed (one matching token that is not the final answer is not AUTO-MATCH);
-# needs a SPEC change the maintainer has not decided
+# A reading decided by the maintainer (DEC-9): T3-3: R2.0 step 4 changed (one
+# matching token that is not the final answer is not AUTO-MATCH)
 @pytest.mark.finding('T3-3')
 def test_identify_figure_matching_non_final_token_is_not_auto_matched():
     # The response mentions 15.20 on the way and concludes $182.40. SPEC
@@ -561,10 +558,9 @@ EARLIER_WRONG_FIGURE = pytest.mark.xfail(
     reason='T3-3: a wrong answer stated before the expected figure is still '
            'AUTO-MATCH; treating earlier amounts as competing is not decided')
 
-# T3_3_RULE, a proposed reading now decided by the maintainer (DEC-9): T3-3:
-# R2.0 step 4 changed: one matching token followed by any other figure,
-# whatever its currency symbol, is routed to adjudication, not AUTO-MATCH;
-# needs a SPEC change the maintainer has not decided
+# T3_3_RULE, a reading decided by the maintainer (DEC-9): T3-3: R2.0 step 4
+# changed: one matching token followed by any other figure, whatever its
+# currency symbol, is routed to adjudication, not AUTO-MATCH
 
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')

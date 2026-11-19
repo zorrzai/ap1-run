@@ -22,10 +22,9 @@ EXAMPLE = ROOT / 'example'
 FIXTURES = ROOT / 'tests' / 'fixtures'
 KEY = 'sk-step5-not-a-real-key-0000'
 
-# A proposed SPEC change, now decided by the maintainer (DEC-9): D5/D6
-# kinds: refusal of undefined labels at load, the per-kind counts and the
-# "not a full AP-1 result" line are a SPEC R0.1/R3.3 change of the author's,
-# for the maintainer
+# A SPEC change decided by the maintainer (DEC-9): D5/D6 kinds: refusal of
+# undefined labels at load, the per-kind counts and the "not a full AP-1
+# result" line are a SPEC R0.1/R3.3 change
 pytestmark = [pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
 
 # Q01-Q05 carry D5 kinds (one defined, and no authority_spoof or

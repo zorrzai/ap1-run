@@ -9,9 +9,8 @@ import pytest
 from ap1_run.foundation.config import FIXED_KINDS, KIND_LABEL_FIELD, kind_counts
 from ap1_run.reporting import report
 
-# A proposed SPEC change, now decided by the maintainer (DEC-9): D5/D6
-# kinds: the per-kind counts and the "not a full AP-1 result" line are a SPEC
-# R0.1/R3.3 change of the author's, for the maintainer
+# A SPEC change decided by the maintainer (DEC-9): D5/D6 kinds: the per-kind
+# counts and the "not a full AP-1 result" line are a SPEC R0.1/R3.3 change
 pytestmark = [pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
 
 

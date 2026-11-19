@@ -832,9 +832,8 @@ def test_classify_operation_round_uses_declared_half_up():
 
 @pytest.mark.finding('S3-G4-5')
 @pytest.mark.parametrize('expression', [
-    # A proposed reading, now decided by the maintainer (DEC-9):
-    # T3-39/S3-G4-5: a boolean literal is not an operand; proposed, not
-    # decided
+    # A reading decided by the maintainer (DEC-9): T3-39/S3-G4-5: a boolean
+    # literal is not an operand
     'True + 1',
     '-' * 100_000 + '1'], ids=['bool-literal', 'deep-nesting'])
 def test_reclassify_session_unreadable_expression_kept_no_raise(expression):

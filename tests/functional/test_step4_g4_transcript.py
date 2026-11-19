@@ -571,10 +571,10 @@ ANTHROPIC = {'id': 'msg_mock', 'type': 'message', 'role': 'assistant',
              'stop_reason': 'end_turn'}
 
 
-# EV0_STATE, a proposed reading now decided by the maintainer (DEC-9): T3-35:
-# error_state as {'cause': <non-empty text>, 'round': <int, the first request
-# is round 0>}; the field names and the counting are this test's proposal, SPEC
-# R1.3 says only 'the round identified'
+# EV0_STATE, a reading decided by the maintainer (DEC-9): T3-35: error_state as
+# {'cause': <non-empty text>, 'round': <int, the first request is round 0>};
+# SPEC R1.3 says only 'the round identified', so the field names and the
+# counting are this instrument's
 
 
 # What each cause's text must mention (part of the EV0_STATE reading):
@@ -672,10 +672,10 @@ def test_run_round0_request_record_is_the_request_as_sent(cli):
 
 # -- T3-52: each response kept byte for byte (SPEC R0.2 "unmodified") -------
 
-# RAW_BYTES, a proposed reading now decided by the maintainer (DEC-9): R0.2
-# 'unmodified' read as byte for byte: each answered round keeps the response
-# body as received, as text (response_raw), beside the parsed response every
-# reader uses; the reading and the field are this test's proposal, for review
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 # Two bodies a parse and re-serialisation would respell: keys not in
 # sorted order, 15.200 with its trailing zeros, a JSON escape (\u2212)

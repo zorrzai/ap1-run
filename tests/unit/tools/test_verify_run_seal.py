@@ -1735,9 +1735,8 @@ def test_verify_run_record_missing_sealed_fields_fails(vrs, tmp_path, base):
 
 
 # Only the BOM cases rest on a reading; CRLF is T3-50's own case (DEC-6
-# lists T3-50, line endings). BOM_PROPOSAL, a proposed reading now decided by
-# the maintainer (DEC-9): T3-50: a BOM, like CRLF, does not change the text
-# input hash; a proposed normalisation
+# lists T3-50, line endings). The reading, decided by the maintainer (DEC-9):
+# T3-50: a BOM, like CRLF, does not change the text input hash.
 
 
 @pytest.mark.finding('T3-50')
