@@ -23,14 +23,17 @@ AP1_HASH = hashlib.sha256(
 ).hexdigest()
 
 
-# DEC-6: the Inspect wrapper is unsupported. Since e45ee895 seal() requires
-# the calculator tool's path (T3-72), and the wrapper's _create_seal does
-# not pass one, so every test that seals through it fails with that
-# TypeError, before what it checks. Strict, so a fixed wrapper shows up.
+# The Inspect wrapper is unsupported for now (README.md; the register's note
+# under DEC-6, whose decision is to follow SPEC). Since e45ee895 seal()
+# requires the calculator tool's path (T3-72), and the wrapper's
+# _create_seal does not pass one, so every test that seals through it fails
+# with that TypeError, before what it checks. Strict, so a fixed wrapper
+# shows up.
 WRAPPER_SEAL_BROKEN = pytest.mark.xfail(
     strict=True, raises=TypeError,
-    reason="DEC-6: the unsupported Inspect wrapper's seal call does not pass "
-           "the calculator_path seal() requires since e45ee895")
+    reason="the Inspect wrapper is unsupported (README.md; the note under "
+           "DEC-6): its seal call does not pass the calculator_path seal() "
+           "requires since e45ee895")
 
 
 @pytest.fixture
