@@ -129,7 +129,11 @@ def _name(key):
 
 def check_rounds(by_execution, rounds_by_execution):
     """Each execution's round records are its rounds 0, 1, ... in order,
-    and, if the execution has a record, the rounds on it. Raises
+    and, if the execution has a record, the rounds on it. Every execution
+    record is compared, one with no round records too: its rounds must
+    then be none (a VOID execution, never sent), so an execution whose
+    round records were all deleted is refused, not scored. An execution
+    with neither (planned, never reached) is left to the plan. Raises
     TranscriptError naming the execution."""
     for key, rounds in rounds_by_execution.items():
         numbers = [r.get('round') for r in rounds]
@@ -143,6 +147,11 @@ def check_rounds(by_execution, rounds_by_execution):
             raise TranscriptError(
                 f'execution {_name(key)}: its round records do not match '
                 f'the rounds on its record')
+    for key, record in by_execution.items():
+        if key not in rounds_by_execution and record.get('rounds'):
+            raise TranscriptError(
+                f'execution {_name(key)}: it has no round records, but its '
+                f'record has {len(record["rounds"])} rounds')
 
 
 def check_plan(records, by_execution, rounds_by_execution, plan):

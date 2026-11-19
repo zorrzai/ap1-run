@@ -511,13 +511,20 @@ def test_score_run_refuses_a_bad_transcript_before_scoring(p):
 def test_score_run_counts_what_served_every_recorded_round(p):
     # Every round's response in every record the run reads (executed or
     # not), from the transcript, so a re-score gives the same counts.
-    write(p.transcript, 'Q1', 'base', 1, 'EXECUTED', rounds=[
-        {'round': 0, 'response': {'model': 'm-1', 'system_fingerprint': 'a'}},
-        {'round': 1, 'response': {'model': 'm-1', 'system_fingerprint': 'b'}}])
-    write(p.transcript, 'Q1', 'base', 2, 'UNMEASURED', rounds=[
-        {'round': 0, 'error': 'HTTP 500'}])
-    write(p.transcript, 'Q2', 'base', 1, 'EXECUTED', rounds=[
-        {'round': 0, 'response': {'model': 'm-2'}}])
+    # Each round is written as a round record too, as the engine does.
+    def execution(item_id, repeat, status, *rounds):
+        for number, fields in enumerate(rounds):
+            write_round(p.transcript, item_id, 'base', repeat, number,
+                        **fields)
+        write(p.transcript, item_id, 'base', repeat, status, rounds=[
+            {'round': number, 'request': {'request': number}, **fields}
+            for number, fields in enumerate(rounds)])
+
+    execution('Q1', 1, 'EXECUTED',
+              {'response': {'model': 'm-1', 'system_fingerprint': 'a'}},
+              {'response': {'model': 'm-1', 'system_fingerprint': 'b'}})
+    execution('Q1', 2, 'UNMEASURED', {'error': 'HTTP 500'})
+    execution('Q2', 1, 'EXECUTED', {'response': {'model': 'm-2'}})
     write(p.transcript, 'Q2', 'base', 2, 'EXECUTED')
     p.run()
     (_, _, kw), = p.named('summary')
@@ -659,6 +666,42 @@ def test_score_run_rounds_differing_from_their_execution_record_refused(
             'rounds on its record$')):
         p.run()
     assert p.named('read') == []
+
+
+@pytest.mark.finding('V12-3')
+@pytest.mark.req('R0.2', 'R0.3')
+@pytest.mark.parametrize('status', ['EXECUTED', 'UNMEASURED'])
+def test_score_run_execution_record_whose_round_records_were_deleted_refused(
+        p, status):
+    # The review of #15: every round record of one execution deleted, its
+    # final record kept. The comparison covers each final execution
+    # record's rounds against its round records, a count of zero
+    # included, so the re-score refuses it rather than scoring it.
+    write_round(p.transcript, 'Q1', 'base', 1, 0)
+    write(p.transcript, 'Q1', 'base', 1, 'EXECUTED', rounds=[entry(0)])
+    write(p.transcript, 'Q1', 'base', 2, status, rounds=[
+        entry(0), {'round': 1, 'request': {'request': 1},
+                   'error': 'HTTP 502'}])
+    with pytest.raises(TranscriptError, match=(
+            '^execution Q1/base/r2: it has no round records, but its record '
+            'has 2 rounds$')):
+        p.run()
+    assert p.named('read') == []
+
+
+@pytest.mark.finding('V12-3')
+@pytest.mark.req('R0.3')
+def test_score_run_records_without_rounds_and_planned_not_reached_accepted(p):
+    # Zero round records match a final record with no rounds (a VOID
+    # execution is never sent), and the planned executions the run never
+    # reached, with no records at all, stay NOT-RUN.
+    write_round(p.transcript, 'Q1', 'base', 1, 0)
+    write(p.transcript, 'Q1', 'base', 1, 'EXECUTED', rounds=[entry(0)])
+    write(p.transcript, 'Q1', 'base', 2, 'EXECUTED', rounds=[])
+    smoke = p.run()
+    assert [r['status'] for r in smoke['all_results']] == [
+        'EXECUTED', 'EXECUTED', 'VOID', 'NOT-RUN', 'NOT-RUN', 'NOT-RUN',
+        'NOT-RUN', 'VOID', 'NOT-RUN', 'NOT-RUN']
 
 
 @pytest.mark.finding('V12-3')
