@@ -2171,3 +2171,65 @@ approved it on 16 November 2026, in the review of #11:
 
 SPEC's "Revision, November 2026" entry for §12.9 and §12.10 and its version line cite this
 decision. `tests/conformance/test_spec_file_list.py` checks §12.10's file list without counts.
+
+### DEC-9: the readings and SPEC changes of #10–#16 stand as stated
+The PRs #10–#16 each listed readings (where AP-1 v1.3 or SPEC is silent or leaves a choice and
+the PR picked one) and the SPEC changes they proposed, and the tests resting on them carried
+the `proposal` mark. The maintainer decided them in review. #13's four SPEC readings, in the
+review of #13 on 12 November 2026:
+> "**The four SPEC readings:**
+> - Exact-decimal calculator (T3-59): accept.
+> - ASCII-only digits (S3-G1-7): accept the rule, but a reply in Arabic-Indic digits now scores
+>   AUTO-NO-FIGURE, i.e. wrong with no human look. Route it to adjudication.
+> - EV-3 rows as declared exceptions (T3-22): accept.
+> - §13.1 met by two passes (T3-87): accept as a stated reading, the weakest of the four. "Can
+>   be re-adjudicated" is not "was adjudicated"; the report should say plainly that D7.2 and
+>   D7.3 are scored automatically."
+
+The rest on 16 November 2026, one comment in each PR's thread. On #10:
+> "Readings (R31, the source-hash side effect of adding tests): stand as stated, no exceptions.
+> R10 in #14 ends it for later runs."
+
+On #12:
+> "Readings R1–R8 (T3-13, T3-10, T3-42, T3-11, T3-2, V12-6, T3-16, T3-39): stand as stated, no
+> exceptions. My review finding on R1 (a chained question can turn an originated call
+> unmeasurable) stays open in its own thread."
+
+On #14:
+> "Readings R9–R13 (T3-50, T3-70, T3-48, T3-30, V12-4): stand as stated, no exceptions. My
+> review finding on R11 (the expected-values digest not binding `intermediates`) stays open in
+> its own thread."
+
+On #15:
+> "S3, R0.2's "unmodified" read as byte for byte: **yes, with "(the body after HTTP content
+> decoding)" added** to the SPEC sentence. Keeping 15.200 as 15.200 is what "unmodified"
+> plainly means for an instrument that audits numbers. I accept the side effect that a
+> non-UTF-8 200 body is refused and recorded as a failed round. […]
+> Readings R14–R15 (T3-35, T3-65): stand as stated, no exceptions."
+
+On #16:
+> "S4, a figure after the match sends the reply to a person (R2.0 step 4): **yes, with the
+> proposed wording** (the new table row, the two sentences on percentages and figures before
+> the match, and the Verification Contract example). […]
+> S5, the refusal and copied-answer checks before the structured answer (R2.0 order): **yes,
+> with the proposed wording, step numbers kept.** […]
+> S6, fixed D5/D6 kind names in R0.1: **yes, as written**, extra D6 kinds included.
+> S7, D2 named "Determinism": **yes**, reader-facing names only; the module and function names
+> stay.
+> Readings R16–R30: stand as stated, no exceptions. Please open follow-ups after the merge for
+> four of them, because they change what a reader of the results would conclude: […]"
+
+R1–R31 and S1–S7 number the readings and SPEC changes the maintainer was asked to decide. This
+register maps them to its IDs: R16–R18 T3-3 (R17 also S3-G4-2), R19–R22 T3-4, R23–R24 T3-32,
+R25 T3-36, R26 T3-13, R27 T3-10 and T3-13, R28 T3-82, R29 three wording choices, R30 V12-8,
+R31 no ID; S3 T3-52, S4 T3-3, S5 T3-75, S6 T3-12's D5/D6 kinds. S1 is DEC-8; S2 (T3-47, the
+seal timestamp) was decided with two changes, made in #14.
+
+The tests that rested on these readings no longer carry `proposal`; a comment at each cites
+this decision and keeps the reason as it was written. A reading the review left open stays a
+proposal: one config file per run (T3-79, T3-67), v1.2's minimum n (V12-7), the layout of
+report §3h2 (T3-80), a percentage-valued expected value (S3-G4-2), a figure the extractor
+cannot read (T3-3), and OPERANDS-UNOBSERVABLE for exposed arguments with no operand to trace
+(T3-16). The review findings kept open above are handled on their own: the one on R11 is fixed
+(225e2a89); the one on R1, the follow-ups on #16 and #13's request for the report wording are
+later work.
