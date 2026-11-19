@@ -33,10 +33,13 @@ revision entry) when:
    change. The drop was put to the maintainer on 5 November 2026 and is recorded as maintainer
    decision DEC-8 on 16 November 2026 (`docs/REVIEW_FINDINGS.md`).
 2. **No coverage is lost**: the new tests execute every line and branch the suite did. *Status:* met
-   for every suite, with no exception (section "Coverage" at the end), when the new tests run with
-   inspect-ai installed. Without it the Inspect tests skip, and `verify_inspect.py`'s checks, the
-   wrapper's seal refusal among them, are not covered; CI installs `.[dev]` only, so CI does not run
-   them.
+   for every suite, with no exception (section "Coverage" at the end), in a comparison made before
+   the retirement, with inspect-ai installed: by G9, and again on 19 November 2026 at `a86c21a7`,
+   the suites' last commit. It is a historical comparison, not a guarantee for the current head.
+   Since then five Inspect task tests (`tests/inspect/test_task.py`) are strict xfails that stop
+   before their assertions, because the unsupported wrapper's seal call lacks `calculator_path`, so
+   the wrapper's seal refusal is no longer checked; without inspect-ai the Inspect tests skip
+   altogether, and CI installs `.[dev]` only.
 3. **Strength is not lost**: on the modules the suite covers, the new tests' mutation score is at
    least the suite's. *Status:* met for every module (section "Mutation" at the end).
 
@@ -628,11 +631,11 @@ the command below, at `a86c21a7`, the parent of the commit that deletes the suit
 3.11 with coverage.py 7.16.2 and inspect-ai installed. Every legacy row's `src/ap1_run` cells, and
 every whole-repository cell but two, came out as above. The two: `verify_findings.py` and
 `test_findings_mutation.py` give 366 / 528 for the whole repository, one line and one arc fewer;
-`tools/generate_findings.py` changed between G9's measurement and that commit. The new suite, which
-grew in the same weeks, gives 3669 / 5065 and 4854 / 6618. The new tests miss nothing that a legacy
-suite reached. Arc counts depend on the Python version: `verify_phase_b.py` gives 440 arcs under
-Python 3.11 and 434 under Python 3.12, with coverage.py 7.16.2 and 7.17.3 alike, and 330 lines in
-every case. Compare counts measured under the same Python.
+`tools/generate_findings.py` changed between G9's measurement and that commit. The new suite's row
+did not reproduce: the suite grew in the same weeks, and gives 3669 / 5065 and 4854 / 6618. The new
+tests miss nothing that a legacy suite reached. Arc counts depend on the Python version:
+`verify_phase_b.py` gives 440 arcs under Python 3.11 and 434 under Python 3.12, with coverage.py
+7.16.2 and 7.17.3 alike, and 330 lines in every case. Compare counts measured under the same Python.
 
 ```bash
 git checkout a86c21a7      # the suites' last commit; then, from the repository root:
@@ -657,7 +660,7 @@ for scope, opts in scopes.items():
     for name, args in runs.items():
         subprocess.run([sys.executable, '-m', 'coverage', 'run', '--branch', *opts,
                         f'--data-file={out}/{scope}-{name}', *args],
-                       cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       cwd=root, check=True, stdout=subprocess.DEVNULL)
 new = {s: data(f'{s}-new') for s in scopes}
 for name in runs:
     if name != 'new':
@@ -672,10 +675,11 @@ print(f"| new pytest suite | {len(new['src'][0])} / {len(new['src'][1])} "
 EOF
 ```
 
-It prints the table's rows. The last column counts the lines and arcs, in both scopes, that the
-suite executes and the new suite does not. Each suite runs as `run_all_tests.py` ran it, from the
-repository root; if another clone's `ap1_run` is installed in the environment, put this checkout's
-`src/` first on `PYTHONPATH`.
+It prints the table's rows, and stops with the error if any suite or the new suite exits non-zero,
+so a run that failed part-way cannot pass for coverage. The last column counts the lines and arcs,
+in both scopes, that the suite executes and the new suite does not. Each suite runs as
+`run_all_tests.py` ran it, from the repository root; if another clone's `ap1_run` is installed in
+the environment, put this checkout's `src/` first on `PYTHONPATH`.
 
 So no line or branch needs a regression scenario as its only cover. (G7 reported
 `scoring/provenance/audit.py` lines 1 and 10 as reached only by `verify_r41`'s unused import; the
