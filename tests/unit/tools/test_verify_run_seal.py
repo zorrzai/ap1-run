@@ -1679,6 +1679,18 @@ def test_errata_map_cites_only_commits_in_the_history(vrs):
     # Correct: every commit the errata note cites exists in the
     # repository (eadd862 and 8089923 do not).
     root = os.path.dirname(os.path.dirname(TOOL))
+    # A source archive has no history to check. A shallow clone has some,
+    # but not these commits; a skip there would hide a CI checkout that
+    # lost its full history (8463cabd), so it fails and says what to do.
+    if not os.path.exists(os.path.join(root, '.git')):
+        pytest.skip('not a git checkout (no .git): no history to check')
+    shallow = subprocess.run(
+        ['git', 'rev-parse', '--is-shallow-repository'], cwd=root,
+        capture_output=True, text=True).stdout.strip()
+    if shallow == 'true':
+        pytest.fail('this is a shallow clone, which lacks the commits the '
+                    'errata note cites; fetch the full history (git fetch '
+                    '--unshallow) and run the test again', pytrace=False)
     cited = sorted({c for note in vrs.GROUND_TRUTH_ERRATA.values()
                     for c in re.findall(r'commit ([0-9a-f]{7,40})', note)})
     missing = [c for c in cited if subprocess.call(
