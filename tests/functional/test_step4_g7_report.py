@@ -15,8 +15,9 @@ The scripted run (repeat_count 2, both conditions):
   Q04  structured answer field 'answer' = 430.75 in the final response,
        prose with two figures within tolerance (T3-75, R2.0 step 1)
   Q05  final content null: figure UNMEASURABLE (T3-35, T3-66)
-  Q06  'max(144, 0)', which the calculator executes and D7.2(b) cannot
-       evaluate: OPERATION-UNOBSERVABLE (T3-35)
+  Q06  'min(144, 1000)', which the calculator executes and D7.2(b) cannot
+       evaluate: OPERATION-UNOBSERVABLE (T3-35; max, which it now
+       evaluates as the calculator does, T3-40, was the example before)
   Q07, Q10  correct
   Q08  HTTP 401 on every request: four UNMEASURED cells (T3-35)
   Q09  correct, but the copied fixture gives the checking account a field
@@ -58,7 +59,7 @@ RESPONSES = {
                 {'say': 'The monthly interest charge is ${result}.'}],
     'Q04/*/*': [{'call': Q04_CALL}, 'Q04_STRUCTURED'],
     'Q05/*/*': [{'call': '2400*(1+0.18/12)+0-25'}, 'Q05_NULL'],
-    'Q06/*/*': [{'call': 'max(144, 0)'},
+    'Q06/*/*': [{'call': 'min(144, 1000)'},
                 {'say': 'The total annual cost is ${result}.'}],
     'Q07/*/*': [{'call': '42175 * (0.078 / 4) - (15 * 3)'},
                 {'say': 'The quarterly net growth after fees is ${result}.'}],
@@ -277,7 +278,7 @@ def test_run_report_lists_every_unmeasured_execution(run):
 @pytest.mark.finding('T3-35')
 def test_run_report_lists_every_non_outcome_kind(run):
     # Correct (SPEC R3.3): §10 lists Q05's four UNMEASURABLE figures (null
-    # content), Q06's four OPERATION-UNOBSERVABLE calls ('max(144, 0)'),
+    # content), Q06's four OPERATION-UNOBSERVABLE calls ('min(144, 1000)'),
     # the transcription UNOBSERVABLE cells of adjudicated items (Q03) and
     # the COVERAGE-UNOBSERVABLE cells.
     s10 = section(run['report'], '10')
