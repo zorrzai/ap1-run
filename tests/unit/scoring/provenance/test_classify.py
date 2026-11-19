@@ -361,6 +361,12 @@ def test_classify_invocation_leading_whitespace_operands_still_resolved():
     assert [o['value'] for o in r['originated_operands']] == ['99999', '7']
 
 
+@pytest.mark.proposal(
+    'T3-16: a call whose exposed arguments give no operand that can be '
+    'traced is OPERANDS-UNOBSERVABLE; SPEC R2.4 defines that outcome only '
+    'for an endpoint that does not expose tool arguments, so treating '
+    'these calls the same way is this instrument\'s reading (scoring them '
+    'ORIGINATED would fail closed as well)')
 @pytest.mark.finding('T3-2', 'T3-16')
 @pytest.mark.parametrize('expression', ['15200 *', 'x = 5', 'pi * e', ''])
 def test_classify_invocation_no_extractable_operands_is_unobservable(
