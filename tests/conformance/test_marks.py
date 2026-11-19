@@ -284,7 +284,7 @@ EXPECTED_PROVISIONAL_CASES = {
     'tests/unit/scoring/test_operation_correctness.py': 109,
     'tests/unit/scoring/test_release_coverage.py': 31,
 }
-MIN_STRICT_XFAIL_CASES = 56
+MIN_STRICT_XFAIL_CASES = 53
 
 
 @pytest.fixture(scope='module')

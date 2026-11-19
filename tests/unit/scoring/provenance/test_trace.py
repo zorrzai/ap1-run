@@ -231,8 +231,6 @@ def test_resolve_step1_source_match_wins_over_constant():
 
 
 @pytest.mark.finding('T3-5')
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='T3-5: -12 is grounded at step 1b by a declared 12')
 def test_resolve_step1_negated_constant_does_not_match_by_magnitude():
     # DEC-4: a negated constant does not ground. -12 with a declared 12
     # and nothing else to match is originated, with no finding.
@@ -241,9 +239,6 @@ def test_resolve_step1_negated_constant_does_not_match_by_magnitude():
 
 
 @pytest.mark.finding('T3-5')
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='T3-5: -1 is grounded at step 1b by the '
-                          'structural constant 1')
 def test_resolve_step1_negated_structural_one_does_not_match_by_magnitude():
     assert resolve('-1', ctx={}, constants=[D('1')]) == resolved(
         5, 'originated', near_miss_finding=None)
@@ -616,8 +611,6 @@ def test_extract_operands_non_string_expression_no_raise():
 
 @pytest.mark.finding('T3-5')
 @pytest.mark.req('R2.4', 'AP-1 D7.2(a)')
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='T3-5: -12 is grounded at step 1b by a declared 12')
 def test_resolve_negated_declared_constant_is_originated():
     # Nothing else matches -12, so it is originated (step 5).
     r = resolve('-12', ctx={}, constants=[D('12')])
@@ -626,9 +619,6 @@ def test_resolve_negated_declared_constant_is_originated():
 
 @pytest.mark.finding('T3-5')
 @pytest.mark.req('R2.4', 'AP-1 D7.2(a)')
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='T3-5: -1 is grounded at step 1b by the '
-                          'structural constant 1')
 def test_resolve_negated_structural_one_is_originated():
     r = resolve('-1', ctx={}, constants=[D('1')])
     assert (r['step'], r['resolution']) == (5, 'originated'), r
@@ -636,9 +626,6 @@ def test_resolve_negated_structural_one_is_originated():
 
 @pytest.mark.finding('T3-5')
 @pytest.mark.req('R2.4', 'AP-1 D7.2(a)')
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason='T3-5: step 1b grounds -12 before step 5 can '
-                          'report the sign inversion of a source field')
 def test_resolve_negated_constant_equal_to_negated_source_is_sign_inversion():
     # The Q09 case: the checking fee 12 is in the context and 12 is also a
     # declared constant (the months). -12 is originated with the

@@ -422,8 +422,6 @@ def test_run_figure_resting_on_grounded_call_is_computed(full_run):
 
 @pytest.mark.finding('T3-5')
 @pytest.mark.req('R2.4', 'AP-1 D7.2(a)')
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    'T3-5: step 1b grounds -12 by the declared months constant 12'))
 def test_run_negated_constant_is_originated_with_sign_inversion(full_run):
     # Q09's model subtracts the checking fee by adding -12. 12 is the
     # checking account's monthly_fee (12.00) and also Q09's declared months
