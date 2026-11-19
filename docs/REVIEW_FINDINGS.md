@@ -2185,12 +2185,15 @@ approved it on 16 November 2026, in the review of #11:
 SPEC's "Revision, November 2026" entry for §12.9 and §12.10 and its version line cite this
 decision. `tests/conformance/test_spec_file_list.py` checks §12.10's file list without counts.
 
-### DEC-9: the readings and SPEC changes of #10–#16 stand as stated
-The PRs #10–#16 each listed readings (where AP-1 v1.3 or SPEC is silent or leaves a choice and
-the PR picked one) and the SPEC changes they proposed, and the tests resting on them carried the
-`proposal` mark. The maintainer decided them in review. #13's four SPEC readings, in the review
-of #13 ([review](https://github.com/zorrzai/ap1-run/pull/13#pullrequestreview-5884632295),
-2026-11-13 01:18 UTC):
+### DEC-9: the readings and SPEC changes of #10–#16 are accepted, some with changes or conditions
+The PRs #10 and #12–#16 listed readings (where AP-1 v1.3 or SPEC is silent or leaves a choice and
+the PR picked one), and #11, #14, #15 and #16 the SPEC changes they proposed; the tests resting on
+them carried the `proposal` mark. The maintainer decided them in review: the readings of #10,
+#12, #14, #15 and #16 stand as stated, with no exceptions; S2 and S3 are accepted with changes,
+and two of #13's readings (S3-G1-7, T3-87) with a condition. #13's four SPEC readings, in the
+review of #13 on 12 November 2026
+([review](https://github.com/zorrzai/ap1-run/pull/13#pullrequestreview-5884632295), 2026-11-13
+01:18 UTC):
 > "**The four SPEC readings:**
 > - Exact-decimal calculator (T3-59): accept.
 > - ASCII-only digits (S3-G1-7): accept the rule, but a reply in Arabic-Indic digits now scores
@@ -2200,10 +2203,12 @@ of #13 ([review](https://github.com/zorrzai/ap1-run/pull/13#pullrequestreview-58
 >   be re-adjudicated" is not "was adjudicated"; the report should say plainly that D7.2 and
 >   D7.3 are scored automatically."
 
-The condition on S3-G1-7 was met in #13 (45f32639, 7e82dfba): a reply with digits of another
-script goes to adjudication. The one on T3-87 is later work (below).
+The text-extraction condition on S3-G1-7 was addressed in #13 (45f32639, 7e82dfba): at R2.0 step
+4, any non-ASCII decimal digit prevents an automatic outcome and routes the reply to adjudication.
+Structured-answer step 1 is unchanged. The report wording requested on T3-87 remains later work.
 
-The rest in one comment in each PR's thread, all on 2026-11-17 at 04:05 UTC. On #10
+The rest in one comment in each PR's thread, all on 16 November 2026 (2026-11-17 04:05 UTC). On
+#10
 ([comment](https://github.com/zorrzai/ap1-run/pull/10#issuecomment-6937926965)), "from your
 13 Nov rulings document":
 > "Readings (R31, the source-hash side effect of adding tests): stand as stated, no exceptions.
@@ -2255,10 +2260,13 @@ decision and gives the reading. Tests whose expectations these rulings do not es
 - one config file per run (T3-79, T3-67), v1.2's minimum n (V12-7) and the layout of report
   §3h2 (T3-80): #13's description lists them under "Also proposed here (not SPEC readings)",
   and none was put to the maintainer;
-- a percentage-valued expected value (S3-G4-2) and adjudication of a figure the extractor
-  cannot read, such as `USD144.00` (T3-3): both are strict xfails stating a change. R17 and R18
-  accepted today's behaviour (a figure with `%` never auto-matches; `USD144.00` reads as no
-  figure), and the follow-up asked for on R18 has not settled the replacement rule;
+- strict xfails stating a rule that would replace behaviour the rulings accepted as it is: a
+  percentage-valued expected value (S3-G4-2) and a final answer written as a percentage after the
+  match (T3-3), where R17 accepted that a figure with `%` never auto-matches or competes; a wrong
+  answer stated before the match (T3-3), where R16 accepted today's AUTO-MATCH and asked for a
+  narrower rule later; and adjudication of a figure the extractor cannot read, such as
+  `USD144.00` (T3-3), where R18 accepted that it reads as no figure and asked for a follow-up.
+  None of those follow-ups has settled the replacement rule;
 - OPERANDS-UNOBSERVABLE for exposed arguments with no operand to trace (T3-16), marked in the
   follow-up to the review of #10 (2121f65c); it is not R7's reading (the share of
   OPERANDS-UNOBSERVABLE calls) or R5's (an unknown name).
