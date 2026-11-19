@@ -1254,6 +1254,11 @@ Grouped by severity, in ID order.
   `tests/legacy/` at the retirement);
   `tests/legacy/test_findings_mutation.py:78-88` (`test_doc_mutation`), `:136-153`
   (`test_artifact_mutation`)
+- Addressed by: partly fixed; commits 5f2a9ae6, e4ccfb2d; note: `hash_digest.txt` is no longer
+  tracked (5f2a9ae6), and the retirement deleted `verify.py` and `test_findings_mutation.py`
+  (e4ccfb2d); the pytest suite writes under `tmp_path`. What remains: `verify_hashes.py` still
+  writes `hash_digest.txt` into the repository root, untracked and ignored. No test checks that a
+  run leaves the tree unchanged, so no test carries the mark.
 
 **T3-86 · info (low under AP-1 v1.2) · SPEC binds only to the unadopted v1.3 draft, and v1.2/v1.3 conflicts are not stated**
 - What's wrong: minimums conflict (v1.2 D5 5 / D6 1; v1.3 20 / 10), as do D2 count vs mechanism
@@ -1279,6 +1284,15 @@ Grouped by severity, in ID order.
   `report.py` `_section_d73` 22 % and `_section_unmeasured_cells` 26 %; `calculator_tool._eval_node`
   26 %; the skipped Inspect test was counted toward the 406 checks.
 - Where: as listed
+- Addressed by: fixed; commits 48d1b95b, 68099a9d, b84d4b7a, cb0f0aef, da97f930, 6247cc64; note:
+  each surface has its own tests, so no single test carries the mark: `tests/unit/test_run.py`
+  (the runner's `main`, which replaced `smoke_test.py`'s), `tests/inspect/` (`ap1_inspect`; they
+  run only with inspect-ai installed, and CI does not install it),
+  `tests/unit/tools/test_verify_run_seal.py`, `tests/regression/selftest.py` (`verify_hashes.py`),
+  `tests/unit/execution/test_version.py` (`perturbation.py`, dead code, was deleted in 6247cc64),
+  the `_section_d73` and `_section_unmeasured_cells` tests
+  in `tests/unit/reporting/test_report.py`, and `tests/functional/test_example_calculator.py`
+  (`calculator_tool`). The Inspect checks are no longer counted with the others.
 
 **T3-89 · info · The suites assert exception types and substrings, not the named field**
 - What's wrong: the seal guards raise a `SealError` when anything fails and drop the failure
