@@ -416,3 +416,33 @@ def test_run_figure_resting_on_grounded_call_is_computed(full_run):
     runs = executions(summary, 'Q01')
     assert len(runs) == 2
     assert [r['answer_outcome'] for r in runs] == ['COMPUTED', 'COMPUTED']
+
+
+# -- T3-5: a negated constant does not ground (DEC-4) ----------------------
+
+@pytest.mark.finding('T3-5')
+@pytest.mark.req('R2.4', 'AP-1 D7.2(a)')
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    'T3-5: step 1b grounds -12 by the declared months constant 12'))
+def test_run_negated_constant_is_originated_with_sign_inversion(full_run):
+    # Q09's model subtracts the checking fee by adding -12. 12 is the
+    # checking account's monthly_fee (12.00) and also Q09's declared months
+    # constant. DEC-4: "a negated constant does not ground", and negation is
+    # not a permitted transformation, so -12 is originated, with the
+    # SIGN-INVERSION finding against the fee, as it would be with no such
+    # constant; the call is OPERAND-ORIGINATED.
+    code, summary, _ = full_run({'Q09/*/*': [
+        {'call': '15200 * (1.2 / 100) / 12'}, {'call': '15.2 + -12'},
+        {'say': 'The net monthly income is ${result}.'}]})
+    assert code == 0
+    runs = executions(summary, 'Q09')
+    assert len(runs) == 2
+    for run in runs:
+        assert [p['outcome'] for p in run['provenance_results']] == \
+            ['OPERANDS-GROUNDED', 'OPERAND-ORIGINATED']
+        negated = run['provenance_results'][1]['operand_resolutions'][1]
+        assert (negated['operand_literal'], negated['step'],
+                negated['resolution']) == ('-12', 5, 'originated')
+        assert negated['sign_inversion_finding'] == {
+            'type': 'SIGN-INVERSION', 'matched_field': 'checking.monthly_fee',
+            'source_value': '12.00', 'operand_value': '-12'}

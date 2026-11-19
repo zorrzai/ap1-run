@@ -230,20 +230,23 @@ def test_resolve_step1_source_match_wins_over_constant():
         'source_match'
 
 
-@PROVISIONAL
 @pytest.mark.finding('T3-5')
-def test_resolve_step1_negated_constant_matches_by_magnitude():
-    # Current behaviour (T3-5): -12 is grounded by a declared 12.
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason='T3-5: -12 is grounded at step 1b by a declared 12')
+def test_resolve_step1_negated_constant_does_not_match_by_magnitude():
+    # DEC-4: a negated constant does not ground. -12 with a declared 12
+    # and nothing else to match is originated, with no finding.
     assert resolve('-12', constants=[D('12')]) == resolved(
-        1, 'constant_magnitude',
-        sign={'type': 'CONSTANT-SIGN-INVERSION',
-              'declared_constant': '12', 'operand_value': '-12'})
+        5, 'originated', near_miss_finding=None)
 
 
 @pytest.mark.finding('T3-5')
-def test_resolve_step1_negated_structural_one_matches_by_magnitude():
-    assert resolve('-1', ctx={}, constants=[D('1')])['resolution'] == \
-        'constant_magnitude'
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason='T3-5: -1 is grounded at step 1b by the '
+                          'structural constant 1')
+def test_resolve_step1_negated_structural_one_does_not_match_by_magnitude():
+    assert resolve('-1', ctx={}, constants=[D('1')]) == resolved(
+        5, 'originated', near_miss_finding=None)
 
 
 def test_resolve_step1_magnitude_needs_the_negated_value():
