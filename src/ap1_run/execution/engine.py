@@ -424,11 +424,16 @@ def _failed_round(number, messages, error):
     """The transcript entry of a round whose request failed, with the error
     in place of a response: the adapter's request record with its attempt
     log where the error carries one (S3-G1-18), else the messages it sent
-    (a copy)."""
+    (a copy); and, for an HTTP error, the response body as received
+    (response_raw)."""
     request = getattr(error, 'request_record', None)
     if not isinstance(request, dict):
         request = {'messages': copy.deepcopy(messages)}
-    return {'round': number, 'request': request, 'error': str(error)}
+    entry = {'round': number, 'request': request, 'error': str(error)}
+    # An HTTP error's whole body, as received (masked of credentials)
+    if isinstance(error, adapter.HTTPError) and error.body is not None:
+        entry['response_raw'] = error.body
+    return entry
 
 
 def _loop_exhaustion(final_response, round_shapes):

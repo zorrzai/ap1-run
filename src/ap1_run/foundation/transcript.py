@@ -134,8 +134,8 @@ def round_entry(record):
         entry['error'] = record['error']
     else:
         entry['response'] = record['response_received']
-        if 'response_raw' in record:
-            entry['response_raw'] = record['response_raw']
+    if 'response_raw' in record:
+        entry['response_raw'] = record['response_raw']
     return entry
 
 

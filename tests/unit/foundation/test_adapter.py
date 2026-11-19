@@ -392,8 +392,26 @@ def test_send_non_200_raises_http_error_without_retry(transport):
         send(URL, messages=MESSAGES)
     assert str(e.value) == 'HTTP 500: ' + 'E' * 500
     assert e.value.status_code == 500
-    assert e.value.body == 'E' * 2000
     assert len(t.calls) == 1
+
+
+@pytest.mark.req('R0.2')
+def test_send_http_error_keeps_whole_body_and_request_record(transport):
+    # The review of #15: a 500 with a 3 KB body was kept as 2,000 of its
+    # characters, and without the request record or attempt log. R0.2:
+    # every round recorded as received. Correct: the whole body (masked
+    # of credentials, Rule 0c, as every error text is), and the request
+    # record with its attempt log, on the error.
+    text = '{"error": "' + 'E' * 3000 + '"}'
+    transport(FakeResponse(500, text=text))
+    with pytest.raises(HTTPError) as e:
+        send(URL, messages=MESSAGES, model='m')
+    assert e.value.body == text
+    record = e.value.request_record
+    assert (record['endpoint_url'], record['model'], record['messages']) == (
+        URL, 'm', MESSAGES)
+    assert [(a['attempt'], a['status_code'], a['error'])
+            for a in record['attempts']] == [(1, 500, None)]
 
 
 def test_send_http_error_body_and_message_masked(transport):
