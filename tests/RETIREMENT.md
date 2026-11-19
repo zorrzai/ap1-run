@@ -5,9 +5,10 @@
 from the suites and the group maps beside it (`tests/legacy/retirement/g1-…md` to `g7-…md`), and
 rebuilt for the last time just before they were deleted; it was then moved here from
 `tests/legacy/RETIREMENT.md`, with only this paragraph, the tense of the next and the wording of
-criterion 1 changed. After the review of the retirement (#11), four corrections: criterion 2's
-condition on inspect-ai, a second test in the `test_has_evidence_classes` row, "SPEC's November
-revision entry" for "the changelog", and the command and re-run under "Coverage". The script, the
+criterion 1 changed. After the review of the retirement (#11), five corrections: criterion 1's
+citation of DEC-8, criterion 2's condition on inspect-ai, a second test in the
+`test_has_evidence_classes` row, "SPEC's November revision entry" for "the changelog", and the
+command and re-run under "Coverage". The script, the
 group maps and the suites are in git history, in the parent of the commit that deletes them:
 `git log --diff-filter=D -- tests/legacy/verify.py` prints that commit, and its hash with `^` is
 the parent. Paths into `tests/legacy/` and line numbers below refer to that parent; the new tests
@@ -29,8 +30,8 @@ revision entry) when:
    410 checks accounted for: 347 mapped and 63 dropped, each with its reason; none pending
    (summary below). 62 of the 63 are `verify_spec.py`'s SPEC line-count checks, dropped because
    line counts are not behaviour; SPEC's §12.9 limit and §12.10 counts are removed in the same
-   change. The drop was put to the maintainer on 5 November 2026; it is not one of the
-   maintainer's recorded decisions (DEC-n in `docs/REVIEW_FINDINGS.md`).
+   change. The drop was put to the maintainer on 5 November 2026 and is recorded as maintainer
+   decision DEC-8 on 16 November 2026 (`docs/REVIEW_FINDINGS.md`).
 2. **No coverage is lost**: the new tests execute every line and branch the suite did. *Status:* met
    for every suite, with no exception (section "Coverage" at the end), when the new tests run with
    inspect-ai installed. Without it the Inspect tests skip, and `verify_inspect.py`'s checks, the
