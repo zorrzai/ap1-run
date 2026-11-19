@@ -192,7 +192,7 @@ Grouped by severity, in ID order.
 - Addressed by: partly fixed; commits 35d9625e, 18bb4414, ec88ca0d, 53dde566, edd2fd36, 09b52584,
   7e658b7a; strict xfail
   `tests/unit/scoring/test_figure_id.py::test_identify_figure_answer_followed_by_a_non_answer_figure[european-explanation]`
-  and 11 more marked T3-3
+  and 13 more marked T3-3
 
 **T3-4 · high · D2 is reported "Measured", but the per-surface D2 results never reach the report**
 - What's wrong: `d2_results` is keyed `"Q01/base"` while the report reads `d2['surfaces']`, which is

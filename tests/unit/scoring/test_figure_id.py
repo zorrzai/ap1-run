@@ -798,7 +798,11 @@ FALSE_POSITIVE = pytest.mark.xfail(
     # an explanatory amount after the answer (most of run F's moves)
     ('$144.00 ($12 monthly fee x 12 months)', '144.00', {}),
     ('The answer is $15.20 (Step 2 of 2).', '15.20', {}),
-], ids=['european-explanation', 'explanatory-amount', 'step-number'])
+    # a year after the answer, and the unrounded value it was rounded from
+    ('Total $182.40 as of 2024.', '182.40', {}),
+    ('$182.40 (rounded from 182.399)', '182.40', {}),
+], ids=['european-explanation', 'explanatory-amount', 'step-number',
+        'year-after', 'rounded-from'])
 def test_identify_figure_answer_followed_by_a_non_answer_figure(
         text, expected, kwargs):
     r = identify(response(text), expected, currency_symbols=['$'], **kwargs)
