@@ -60,6 +60,7 @@ def test_transformations_are_the_three_permitted_ones():
         'abs_value', 'fraction_to_percent', 'percent_to_fraction']
 
 
+@pytest.mark.finding('T3-25')
 @pytest.mark.req('R2.4')
 def test_transformations_compute_exact_decimals():
     assert TRANSFORMATIONS['percent_to_fraction'](D('4.2')) == D('0.042')
@@ -316,6 +317,7 @@ def test_resolve_step3_skips_unparseable_intermediate():
     assert resolve('9.5', intermediates=inter)['matched_intermediate'] == 'good'
 
 
+@pytest.mark.finding('T3-25')
 def test_resolve_step3_transformed_intermediate():
     assert resolve('0.35', intermediates=INTER,
                    transforms=['no_such', 'fraction_to_percent']) == resolved(

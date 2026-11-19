@@ -424,7 +424,7 @@ def prov(outcome, *resolutions, originated=()):
 
 
 @PROVISIONAL
-@pytest.mark.finding('T3-16', 'T3-5')
+@pytest.mark.finding('T3-16', 'T3-5', 'T3-24')
 def test_summary_operand_provenance_counts():
     results = [
         executed('Q01', 'base', provenance_results=[

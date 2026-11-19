@@ -614,6 +614,7 @@ def test_perturbation_check_honest_module_returns_empty_list():
     assert perturbation_check(mod, FIXTURE, questions('Q01')) == []
 
 
+@pytest.mark.finding('T3-89')
 @pytest.mark.req('R3.1')
 def test_perturbation_check_constant_module_raises_naming_field():
     mod = module(constant(['acct.balance']))
@@ -647,6 +648,7 @@ def test_perturbation_check_custom_factor():
     assert mod.seen[1][1]['acct']['balance'] == '300'
 
 
+@pytest.mark.finding('T3-53')
 def test_perturbation_check_zero_field_set_to_one():
     mod = recording(honest(['acct.rate']))
     perturbation_check(mod, FIXTURE, questions('Q01'),
@@ -654,6 +656,7 @@ def test_perturbation_check_zero_field_set_to_one():
     assert mod.seen[1][1]['acct']['rate'] == '1'
 
 
+@pytest.mark.finding('T3-53')
 def test_perturbation_check_zero_field_with_constant_module_raises():
     with pytest.raises(SealError, match='Q01: output unchanged when '
                                         'acct.rate set from 0 to 1$'):
@@ -722,7 +725,7 @@ def test_perturbation_check_baseline_failure_does_not_stop_later_items():
         'Q02: ' + UNCHANGED.format('acct.balance'))
 
 
-@pytest.mark.finding('S3-G3-3')
+@pytest.mark.finding('S3-G3-3', 'T3-53')
 def test_perturbation_check_perturbed_raising_is_a_failure():
     def compute(item_id, ctx):
         if ctx['acct']['balance'] != '100':
@@ -783,7 +786,7 @@ def test_perturbation_check_vacuous_declaration_refused_with_reason(
         UNCHANGED.format('other.balance')
 
 
-@pytest.mark.finding('T3-7')
+@pytest.mark.finding('T3-7', 'T3-53')
 def test_perturbation_check_final_none_refused_with_reason():
     msg = assert_q01_refused_and_q09_checked(
         constant(['acct.balance'], final=None), 'Q01')
@@ -864,6 +867,7 @@ def test_source_fields_check_declared_reads_return_empty_list():
     assert source_fields_check(mod, FIXTURE, questions('Q01')) == []
 
 
+@pytest.mark.finding('T3-89')
 @pytest.mark.req('R3.1')
 def test_source_fields_check_undeclared_read_raises_naming_fields():
     mod = module(reads('acct.rate', 'acct.balance', 'acct.kind',

@@ -108,6 +108,7 @@ def test_parse_decimal_error_shows_text_after_stripping():
     assert str(e.value) == "cannot parse as Decimal: '1.2.3' from '$1.2.3'"
 
 
+@pytest.mark.finding('T3-55')
 def test_parse_decimal_unclosed_parenthesis_raises():
     # T3-55: a mutant parsing '(123' as -12 survived the legacy suites.
     with pytest.raises(NumericParseError):
@@ -512,6 +513,7 @@ def test_extract_parenthesised_negative():
         ('-2400.00', False, '$', '($2,400.00)')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_parenthesised_negative_without_symbols():
     # T3-55: a mutant reading '(1,780)' as -178 survived the legacy suites.
     assert tokens('(1,780)') == [('-1780', False, '', '(1,780)')]
@@ -526,6 +528,7 @@ def test_extract_unclosed_parenthesis_gives_positive():
     assert tokens('(123') == [('123', False, '', '123')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_sign_led_negative_without_symbols():
     # T3-55: mutants losing the sign when no symbols are configured survived.
     assert tokens('was -5 and −7 and +3') == [
@@ -537,7 +540,7 @@ def test_extract_percent_with_space():
     assert tokens('rate 3 %') == [('3', True, '', '3 %')]
 
 
-@pytest.mark.finding('S3-G1-5')
+@pytest.mark.finding('S3-G1-5', 'T3-55')
 def test_extract_adjacent_tokens_both_kept():
     # T3-55: a mutant dropping the second token of '5-3' survived the
     # legacy suites. S3-G1-5 (the fix's reading of R0.4.2): a '-'
@@ -625,6 +628,7 @@ def test_extract_overlap_keeps_longest_match():
         ('-5', False, '$', '-$5')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_unparseable_match_is_skipped_and_extraction_goes_on():
     # T3-55: a mutant ending extraction at the first unparseable match
     # ('continue' -> 'break') survived the legacy suites. '($5$)' matches
