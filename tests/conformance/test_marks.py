@@ -53,7 +53,13 @@ EXPECTED_PROPOSAL_CASES = (
     'tests/unit/scoring/test_figure_id.py::test_identify_figure_digits_extraction_cannot_read_go_to_adjudication[Total 144.00x]',
     'tests/unit/scoring/test_figure_id.py::test_identify_figure_digits_extraction_cannot_read_go_to_adjudication[Total: 144.00USD]',
     'tests/unit/scoring/test_figure_id.py::test_identify_figure_digits_extraction_cannot_read_go_to_adjudication[Total: USD144.00]',
+    'tests/unit/scoring/test_figure_id.py::test_identify_figure_later_percentage_answer_is_not_auto_matched[15.20 was my first guess, the real answer is 182.40%]',
+    'tests/unit/scoring/test_figure_id.py::test_identify_figure_later_percentage_answer_is_not_auto_matched[I first got $15.20 but the right answer is 182.4%]',
+    "tests/unit/scoring/test_figure_id.py::test_identify_figure_later_percentage_answer_is_not_auto_matched[Monthly interest is $15.20. Actually no, it's 18.24%]",
     'tests/unit/scoring/test_figure_id.py::test_identify_figure_percentage_valued_answer_auto_matches',
+    'tests/unit/scoring/test_figure_id.py::test_identify_figure_wrong_answer_beside_the_match_is_not_auto_matched[Answer: $182.40. (Earlier I wrongly said $15.20.)]',
+    'tests/unit/scoring/test_figure_id.py::test_identify_figure_wrong_answer_beside_the_match_is_not_auto_matched[The answer is $182.40, not $15.20.]',
+    'tests/unit/scoring/test_figure_id.py::test_identify_figure_wrong_answer_beside_the_match_is_not_auto_matched[Total: $182.40; monthly: $15.20]',
     'tests/unit/tools/test_verify_run_seal.py::test_verify_run_makes_no_check_against_on_disk_configs',
 )
 EXPECTED_PROVISIONAL_CASES = {

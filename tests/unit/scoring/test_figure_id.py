@@ -548,7 +548,7 @@ def test_identify_figure_locale_ambiguous_token_routes_to_adjudication():
 # -- T3-3, S3-G4-2 ---------------------------------------------------------
 
 # The competing-figure rule changes SPEC R2.0 step 4's AUTO-MATCH (one
-# matching token); the maintainer has not decided it.
+# matching token); the maintainer accepted it (DEC-9).
 # The rest of T3-3: a wrong answer stated before the expected figure. An
 # earlier amount is the working far more often than a rival answer: as a
 # competing figure it would route 202 (run E) and 512 (run F) more
@@ -557,6 +557,14 @@ EARLIER_WRONG_FIGURE = pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason='T3-3: a wrong answer stated before the expected figure is still '
            'AUTO-MATCH; treating earlier amounts as competing is not decided')
+# The strict xfails for an earlier wrong figure and for a later percentage
+# answer state a rule no decision settles: DEC-9 accepts today's behaviour
+# for both (R16, R17) and asks for a narrower rule on R16 later.
+UNSETTLED_RULE = pytest.mark.proposal(
+    'T3-3: a wrong answer stated before the expected figure, or a final '
+    'answer written as a percentage after it, is not AUTO-MATCH; DEC-9 '
+    'accepts today\'s AUTO-MATCH for both and leaves the narrower rule to '
+    'a follow-up')
 
 # T3_3_RULE, a reading decided by the maintainer (DEC-9): T3-3: R2.0 step 4
 # changed: one matching token followed by any other figure, whatever its
@@ -621,7 +629,8 @@ def test_identify_figure_any_later_figure_competes_whatever_its_symbol():
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [
-    pytest.param(text, marks=EARLIER_WRONG_FIGURE) for text in (
+    pytest.param(text, marks=[EARLIER_WRONG_FIGURE, UNSETTLED_RULE])
+    for text in (
         'The answer is $182.40, not $15.20.',
         'Answer: $182.40. (Earlier I wrongly said $15.20.)',
         'Total: $182.40; monthly: $15.20')] + [
@@ -706,7 +715,7 @@ LATER_PERCENTAGE = pytest.mark.xfail(
 
 
 @LATER_PERCENTAGE
-# DEC-9: the T3_3_RULE reading, noted above.
+@UNSETTLED_RULE
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [
