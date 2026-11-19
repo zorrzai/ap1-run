@@ -130,7 +130,8 @@ def test_score_execution_collects_every_record(fakes, capsys):
         'lookup_collision': False, 'answer_tolerance': D('0.01'),
         'decline_markers': ['cannot'], 'structured_answer_field': None,
         'currency_symbols': ['$'],
-        'decimal_separator': '.', 'grouping_separator': ','})]
+        'decimal_separator': '.', 'grouping_separator': ',',
+        'response_text': None})]
 
     # D7.3 transcription
     assert fakes.calls['check_transcription'] == [(([D('638.4')], D('638.40')), {
@@ -884,6 +885,38 @@ def test_score_execution_passes_structured_answer_field(fakes):
           config=config)
     (_, kwargs), = fakes.calls['identify_figure']
     assert kwargs.get('structured_answer_field') == 'answer', kwargs
+
+
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4', 'R2.0')
+def test_score_execution_passes_the_final_response_body_as_received(fakes):
+    # The structured answer's JSON number is read from the body as
+    # received (T3-41): score_execution passes the final response's
+    # response_raw to identify_figure; without one, None.
+    config = dict(CONFIG, structured_answer_field='answer')
+    final = response('It is $638.40.')
+    score(Findings(), {'response': final, 'response_raw': '{"raw": 1}'},
+          config=config)
+    score(Findings(), {'response': final}, config=config)
+    assert [kwargs.get('response_text')
+            for _, kwargs in fakes.calls['identify_figure']] == [
+        '{"raw": 1}', None]
+
+
+@pytest.mark.finding('T3-41')
+def test_result_from_record_carries_the_final_response_body_as_received():
+    # The body text of the round whose response is the final one.
+    first, last = {'temperature': 0.7}, response('It is 2.')
+    record = engine_record(status='EXECUTED', response_received=last,
+                           rounds=[{'round': 0, 'request': {},
+                                    'response': first,
+                                    'response_raw': '{"temperature": 0.7}'},
+                                   {'round': 1, 'request': {},
+                                    'response': last,
+                                    'response_raw': 'LAST BODY'}])
+    result = result_from_record(record, gt=GT_D72, ctx=CTX_D72,
+                                config=CONFIG_D72)
+    assert result['response_raw'] == 'LAST BODY'
 
 
 @pytest.mark.finding('T3-21', 'T3-52')

@@ -286,6 +286,14 @@ def result_from_record(record, *, gt, ctx, config):
                             for r in record.get('rounds') or []
                             if 'response' in r],
     })
+    # The final response's body as received, for the structured answer
+    # (T3-41): the text of the last round whose response is the final one
+    final_raw = next((r['response_raw'] for r in reversed(
+        record.get('rounds') or [])
+        if 'response_raw' in r and r.get('response') == result['response']),
+        None)
+    if final_raw is not None:
+        result['response_raw'] = final_raw
     # T3-10: a provider refusal or content-filter stop, as the engine
     # recorded it
     if record.get('refusal') is not None:
@@ -356,6 +364,7 @@ def score_execution(findings, result, *, item_id, condition, rep, expected,
             currency_symbols=currency_symbols,
             decimal_separator=separators['decimal_sep'],
             grouping_separator=separators['grouping_sep'],
+            response_text=result.get('response_raw'),
         )
 
     # -- D7.3: Transcription check (E7 fix; T3-26, T3-27, V12-6) --
