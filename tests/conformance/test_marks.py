@@ -9,6 +9,9 @@
   that show those modules' results; never on a strict xfail.
 - A strict xfail is a test of the correct behaviour for a finding, so it
   carries a ``finding`` mark.
+- Every ID a ``finding`` mark names is an entry in docs/REVIEW_FINDINGS.md,
+  so a mistyped ID can't drop out of the ``git grep`` lookup the register
+  describes.
 - Both marks match an explicit inventory below, so a mark added, lost or
   widened to a whole parametrised test shows up here.
 
@@ -20,6 +23,7 @@ collection that finds nothing (a broken plugin, a path error) fail.
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +31,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+REGISTER = ROOT / 'docs' / 'REVIEW_FINDINGS.md'
 
 # The inventory, without inspect-ai (its test files skip whole). Adding or
 # removing a proposal or provisional mark means updating it here, in the
@@ -355,3 +360,24 @@ def test_strict_xfails_name_their_finding(collected):
     bad = [t['nodeid'] for t in collected
            if t['strict_xfail'] and not t['finding']]
     assert bad == []
+
+
+# An entry's heading line: **T3-3 · high · ...**, **S3-G1-5 · ...**
+REGISTER_ENTRY = re.compile(r'^\*\*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+) · ', re.M)
+# A finding mark written out in a test file, for the files that skip whole
+# without an optional dependency and so are not collected
+FINDING_MARK = re.compile(r'mark\.finding\(([^)]*)\)')
+QUOTED = re.compile(r"""['"]([^'"]*)['"]""")
+MIN_REGISTER_ENTRIES = 150
+
+
+def test_finding_marks_name_ids_in_the_register(collected):
+    ids = set(REGISTER_ENTRY.findall(REGISTER.read_text('utf-8')))
+    assert len(ids) >= MIN_REGISTER_ENTRIES, len(ids)
+    bad = {(t['nodeid'], i) for t in collected
+           for mark in t['finding'] for i in mark if i not in ids}
+    for path in sorted((ROOT / 'tests').rglob('*.py')):
+        for args in FINDING_MARK.findall(path.read_text('utf-8')):
+            bad |= {(str(path.relative_to(ROOT)), i)
+                    for i in QUOTED.findall(args) if i not in ids}
+    assert sorted(bad) == []
