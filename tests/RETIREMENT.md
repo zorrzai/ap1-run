@@ -5,12 +5,15 @@
 from the suites and the group maps beside it (`tests/legacy/retirement/g1-…md` to `g7-…md`), and
 rebuilt for the last time just before they were deleted; it was then moved here from
 `tests/legacy/RETIREMENT.md`, with only this paragraph, the tense of the next and the wording of
-criterion 1 changed. The script, the group maps and the suites are in git history, in the parent
-of the commit that deletes them: `git log --diff-filter=D -- tests/legacy/verify.py` prints that
-commit, and its hash with `^` is the parent. Paths into `tests/legacy/` and line numbers below
-refer to that parent; the new tests named here may have moved on since. `verify_hashes.py` is the
-exception: it moved to `tests/regression/` one commit earlier, and its section's line numbers
-predate a later edit of the file, so its checks' function and text are the guide.
+criterion 1 changed. After the review of the retirement (#11), four corrections: criterion 2's
+condition on inspect-ai, a second test in the `test_has_evidence_classes` row, "SPEC's November
+revision entry" for "the changelog", and the command and re-run under "Coverage". The script, the
+group maps and the suites are in git history, in the parent of the commit that deletes them:
+`git log --diff-filter=D -- tests/legacy/verify.py` prints that commit, and its hash with `^` is
+the parent. Paths into `tests/legacy/` and line numbers below refer to that parent; the new tests
+named here may have moved on since. `verify_hashes.py` is the exception: it moved to
+`tests/regression/` one commit earlier, and its section's line numbers predate a later edit of the
+file, so its checks' function and text are the guide.
 
 The build took an inventory of every legacy check (see below), joined it to the group maps that
 the test groups G1–G7 wrote, added the rows that G9 (the retirement audit) settled, and stopped if
@@ -19,7 +22,8 @@ differed from `run_all_tests.py`'s `SUITES`.
 
 ## The criteria
 
-A legacy suite is retired (deleted, removed from `run_all_tests.py`, noted in the changelog) when:
+A legacy suite is retired (deleted, removed from `run_all_tests.py`, noted in SPEC's November
+revision entry) when:
 
 1. **Every check is mapped** to a new test, or dropped on purpose with a reason. *Status:* 410 of
    410 checks accounted for: 347 mapped and 63 dropped, each with its reason; none pending
@@ -28,7 +32,10 @@ A legacy suite is retired (deleted, removed from `run_all_tests.py`, noted in th
    change. The drop was put to the maintainer on 5 November 2026; it is not one of the
    maintainer's recorded decisions (DEC-n in `docs/REVIEW_FINDINGS.md`).
 2. **No coverage is lost**: the new tests execute every line and branch the suite did. *Status:* met
-   for every suite, with no exception (section "Coverage" at the end).
+   for every suite, with no exception (section "Coverage" at the end), when the new tests run with
+   inspect-ai installed. Without it the Inspect tests skip, and `verify_inspect.py`'s checks, the
+   wrapper's seal refusal among them, are not covered; CI installs `.[dev]` only, so CI does not run
+   them.
 3. **Strength is not lost**: on the modules the suite covers, the new tests' mutation score is at
    least the suite's. *Status:* met for every module (section "Mutation" at the end).
 
@@ -278,7 +285,7 @@ How the suites were retired is recorded at the end ("Retirement").
 | TestReportStructure.test_d2_shows_operator_declared_basis | 371: 382 | D2 report distinguishes operator-declared from evidence. | `unit/reporting/test_report.py::test_d2_surfaces_table_sorted_with_basis` | the legacy check also passes on the §9 note, which always says "operator-declared" (G6) |
 | TestReportStructure.test_d2_shows_evidence_basis | 384: 392 | D2 report shows 'evidence' basis for OBSERVED-ONLY. | `unit/reporting/test_report.py::test_d2_surfaces_table_sorted_with_basis` | as above: lowercase "evidence" is always in the §9 note and the §4 comparability note, so the legacy check is vacuous (G6) |
 | TestReportStructure.test_d2_shows_parameter_echo_status | 394: 402 | D2 report shows parameter-echo verification status. | `unit/reporting/test_report.py::test_d2_surfaces_table_sorted_with_basis` | legacy uses the `{'surfaces': ...}` shape the live path never produces (T3-4); the live shape is pinned in `test_d2_live_shape_has_no_per_surface_data` (G6) |
-| TestReportStructure.test_has_evidence_classes | 404: 411, 412 | TestReportStructure.test_has_evidence_classes | `unit/reporting/test_report.py::test_d7_figures_counts_sorted_by_class` |  (G6) |
+| TestReportStructure.test_has_evidence_classes | 404: 411, 412 | TestReportStructure.test_has_evidence_classes | `unit/reporting/test_report.py::test_d7_figures_counts_sorted_by_class`<br>`unit/reporting/test_report.py::test_report_sections_in_order` | the first tests the private `_section_d7_figures`; the second covers its wiring into `generate_report` (G6) |
 | TestReportStructure.test_has_auto_adjudicated_split | 414: 421, 422 | TestReportStructure.test_has_auto_adjudicated_split | `unit/reporting/test_report.py::test_scoring_proportions_d1_split_and_rate`<br>`unit/reporting/test_report.py::test_scoring_proportions_d7_split_labelled_provenance` |  (G6) |
 | TestReportStructure.test_has_operation_correctness | 424: 431, 432, 433 | TestReportStructure.test_has_operation_correctness | `unit/reporting/test_report.py::test_d72b_counts_in_fixed_order_with_total` |  (G6) |
 | TestReportStructure.test_has_version_doi | 435: 442 | TestReportStructure.test_has_version_doi | `unit/reporting/test_report.py::test_report_header_names_version_doi_and_model`<br>`unit/reporting/test_report.py::test_preregistration_lists_seal_fields_sorted` |  (G6) |
@@ -611,6 +618,63 @@ Numbers are executed line numbers and arcs as coverage.py records them.
 | verify_inspect.py | 818 / 1030 | 1168 / 1406 | none |
 | verify_hashes.py | 51 / 73 | 51 / 73 | none |
 | **new pytest suite** | **3650 / 5022** | **4628 / 6281** | |
+
+The new suite's counts include the Inspect tests: without inspect-ai they skip, and the lines and
+arcs only `verify_inspect.py` reached are not covered (criterion 2).
+
+**Re-deriving the table.** G9's script was not kept. On 19 November 2026 the table was re-run with
+the command below, at `a86c21a7`, the parent of the commit that deletes the suites, under Python
+3.11 with coverage.py 7.16.2 and inspect-ai installed. Every legacy row's `src/ap1_run` cells, and
+every whole-repository cell but two, came out as above. The two: `verify_findings.py` and
+`test_findings_mutation.py` give 366 / 528 for the whole repository, one line and one arc fewer;
+`tools/generate_findings.py` changed between G9's measurement and that commit. The new suite, which
+grew in the same weeks, gives 3669 / 5065 and 4854 / 6618. The new tests miss nothing that a legacy
+suite reached. Arc counts depend on the Python version: `verify_phase_b.py` gives 440 arcs under
+Python 3.11 and 434 under Python 3.12, with coverage.py 7.16.2 and 7.17.3 alike, and 330 lines in
+every case. Compare counts measured under the same Python.
+
+```bash
+git checkout a86c21a7      # the suites' last commit; then, from the repository root:
+python - "$(mktemp -d)" <<'EOF'
+import pathlib, subprocess, sys
+from coverage import CoverageData
+root, out = pathlib.Path.cwd(), pathlib.Path(sys.argv[1])
+suites = ['verify.py', 'verify_phase_b.py', 'verify_phase_c.py', 'verify_phase_d.py',
+          'verify_phase_e.py', 'verify_d72b.py', 'verify_e7_coverage.py',
+          'verify_integration.py', 'verify_r41.py', 'verify_conformance.py', 'verify_spec.py',
+          'verify_findings.py', 'test_findings_mutation.py', 'verify_inspect.py']
+runs = {s: [f'tests/legacy/{s}'] for s in suites}
+runs['verify_hashes.py'] = ['tests/regression/verify_hashes.py']
+runs['new'] = ['-m', 'pytest', '-q', '-p', 'no:cacheprovider']
+scopes = {'src': [f'--source={root}/src/ap1_run'],
+          'repo': [f'--source={root}', '--omit=*/tests/*']}
+def data(name):
+    d = CoverageData(basename=str(out / name)); d.read()
+    return ({(f, l) for f in d.measured_files() for l in d.lines(f) or ()},
+            {(f, a) for f in d.measured_files() for a in d.arcs(f) or ()})
+for scope, opts in scopes.items():
+    for name, args in runs.items():
+        subprocess.run([sys.executable, '-m', 'coverage', 'run', '--branch', *opts,
+                        f'--data-file={out}/{scope}-{name}', *args],
+                       cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+new = {s: data(f'{s}-new') for s in scopes}
+for name in runs:
+    if name != 'new':
+        cells, missed = [], 0
+        for s in scopes:
+            lines, arcs = data(f'{s}-{name}')
+            cells.append(f'{len(lines)} / {len(arcs)}')
+            missed += len(lines - new[s][0]) + len(arcs - new[s][1])
+        print(f'| {name} | {cells[0]} | {cells[1]} | {missed or "none"} |')
+print(f"| new pytest suite | {len(new['src'][0])} / {len(new['src'][1])} "
+      f"| {len(new['repo'][0])} / {len(new['repo'][1])} | |")
+EOF
+```
+
+It prints the table's rows. The last column counts the lines and arcs, in both scopes, that the
+suite executes and the new suite does not. Each suite runs as `run_all_tests.py` ran it, from the
+repository root; if another clone's `ap1_run` is installed in the environment, put this checkout's
+`src/` first on `PYTHONPATH`.
 
 So no line or branch needs a regression scenario as its only cover. (G7 reported
 `scoring/provenance/audit.py` lines 1 and 10 as reached only by `verify_r41`'s unused import; the
