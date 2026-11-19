@@ -668,6 +668,18 @@ def test_score_run_rounds_differing_from_their_execution_record_refused(
     assert p.named('read') == []
 
 
+def test_score_run_missing_transcript_warns_and_reports_not_run(p):
+    # The review of #15: with no transcript file (deleted, or a crash
+    # right after pre_registration.json) every planned execution is
+    # NOT-RUN, as for a run cut short before its first request, and the
+    # scoring pass now warns that the file is absent.
+    with pytest.warns(UserWarning, match=(
+            r'^transcript .*smoke_run\.jsonl does not exist: read as a '
+            r'transcript with no records$')):
+        smoke = p.run()
+    assert {r['status'] for r in smoke['all_results']} == {'NOT-RUN', 'VOID'}
+
+
 @pytest.mark.finding('V12-3')
 @pytest.mark.req('R0.2', 'R0.3')
 @pytest.mark.parametrize('status', ['EXECUTED', 'UNMEASURED'])

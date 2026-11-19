@@ -140,8 +140,25 @@ def test_append_fields_are_keyword_only(tmp_path):
 
 # -- read_all -------------------------------------------------------------
 
-def test_read_all_missing_file_is_empty(tmp_path):
-    assert read_all(tmp_path / 'absent.jsonl') == []
+def test_read_all_missing_file_is_empty_with_a_warning(tmp_path):
+    # The review of #15: a missing transcript reads as empty, so a run
+    # that crashed right after its pre-registration record, or whose
+    # transcript was deleted, is reported all NOT-RUN. It still reads as
+    # empty (an interrupted run is a partial transcript, never a
+    # failure), and now says the file is absent.
+    path = tmp_path / 'absent.jsonl'
+    with pytest.warns(UserWarning) as w:
+        assert read_all(path) == []
+    assert [str(m.message) for m in w] == [
+        f'transcript {path} does not exist: read as a transcript with no '
+        f'records']
+
+
+def test_read_all_empty_file_is_empty_without_a_warning(tmp_path, recwarn):
+    path = tmp_path / 'empty.jsonl'
+    path.write_bytes(b'')
+    assert read_all(path) == []
+    assert len(recwarn) == 0
 
 
 def test_read_all_returns_records_in_order(tmp_path):

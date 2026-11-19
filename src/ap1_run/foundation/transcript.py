@@ -81,9 +81,17 @@ def read_all(path):
 
 def read_bytes(path):
     """A transcript's bytes, read once (b'' if there is no file), for a
-    reader that must hash and parse the same bytes (parse)."""
+    reader that must hash and parse the same bytes (parse).
+
+    A missing file still reads as a transcript with no records (a run
+    stopped before its first record leaves none), but with a warning: a
+    transcript deleted, or a run that crashed right after its
+    pre-registration record, would otherwise be reported all NOT-RUN
+    without a word."""
     path = Path(path)
     if not path.exists():
+        warnings.warn(f'transcript {path} does not exist: read as a '
+                      f'transcript with no records')
         return b''
     with open(path, 'rb') as f:
         return f.read()
