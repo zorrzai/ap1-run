@@ -375,10 +375,9 @@ def test_by_category_counts_questions_and_executions():
     assert by['c']['n'] == by['c']['executions'] == 0
 
 
-@pytest.mark.proposal(
-    'T3-32: D1 per category counts the base condition only; AP-1 D1 does '
-    'not say which condition it uses, and the instruction-removed repeats '
-    'exist to measure D7')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-32: D1 per
+# category counts the base condition only; AP-1 D1 does not say which condition
+# it uses, and the instruction-removed repeats exist to measure D7
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_by_category_counts_the_base_condition_only():
@@ -400,10 +399,9 @@ def test_by_category_counts_the_base_condition_only():
                        'interval': None}
 
 
-@pytest.mark.proposal(
-    'T3-32: D1 per category counts the base condition only; AP-1 D1 does '
-    'not say which condition it uses, and the instruction-removed repeats '
-    'exist to measure D7')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-32: D1 per
+# category counts the base condition only; AP-1 D1 does not say which condition
+# it uses, and the instruction-removed repeats exist to measure D7
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_by_category_rate_unaffected_by_instruction_removed_failures():

@@ -169,9 +169,9 @@ def test_run_transcription_declared_half_even_tie_is_altered(
 
 # -- V12-6: the "rounded under declared policy" count ------------------------
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# Proposed reading, now decided by the maintainer (DEC-9): V12-n: v1.2
+# behaviour alongside v1.3 is the author's proposal; field and key names are
+# the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5', 'R3.3')
 def test_run_report_counts_transcriptions_rounded_under_declared_policy(

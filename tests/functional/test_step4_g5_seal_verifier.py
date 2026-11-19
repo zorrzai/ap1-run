@@ -240,12 +240,11 @@ DRIFT = (
     '    return result\n')
 
 
-@pytest.mark.proposal(
-    'T3-48: the expected-values digest is canonical_hash of {item_id: '
-    'final value} (as Decimal, its text, or quantised to the declared '
-    'places), or of {item_id: {final, derivable, required_operation, '
-    'intermediates}} (what scoring reads of each result, its worked steps '
-    'included); the format is the author\'s proposal')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-48: the expected-
+# values digest is canonical_hash of {item_id: final value} (as Decimal, its
+# text, or quantised to the declared places), or of {item_id: {final,
+# derivable, required_operation, intermediates}} (what scoring reads of each
+# result, its worked steps included); the format is the author's proposal
 @pytest.mark.finding('T3-48')
 @pytest.mark.req('R1.1')
 def test_run_seal_record_binds_expected_values(runner):
@@ -327,10 +326,9 @@ def test_run_ground_truth_drifting_after_the_seal_is_not_scored(
     assert drifted == [], drifted
 
 
-@pytest.mark.proposal(
-    'T3-48: refusing a ground-truth module that is not reproducible, '
-    'rather than sealing and scoring its first values, is the author\'s '
-    'reading of SPEC R3.1')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-48: refusing a
+# ground-truth module that is not reproducible, rather than sealing and scoring
+# its first values, is the author's reading of SPEC R3.1
 @pytest.mark.finding('T3-48')
 @pytest.mark.req('R1.1', 'R3.1')
 def test_run_ground_truth_values_changing_between_computations_refused(
@@ -560,9 +558,8 @@ def test_run_executes_the_calculator_it_read_not_a_shadowing_package(
 
 # -- T3-30: the environment is recorded in the seal ---------------------------
 
-@pytest.mark.proposal(
-    'T3-30/T3-70: the environment recorded in the seal as separate '
-    'fields; a proposed design')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-30/T3-70: the
+# environment recorded in the seal as separate fields; a proposed design
 @pytest.mark.finding('T3-30', 'T3-70')
 @pytest.mark.req('R1.1')
 def test_run_seal_record_carries_environment_fields(runner, fixture_dir):
@@ -581,9 +578,9 @@ def test_run_seal_record_carries_environment_fields(runner, fixture_dir):
 
 # -- V12-4: the AP-1 text is chosen per version ----------------------------
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# Proposed reading, now decided by the maintainer (DEC-9): V12-n: v1.2
+# behaviour alongside v1.3 is the author's proposal; field and key names are
+# the fix's
 @pytest.mark.finding('V12-4')
 @pytest.mark.req('R1.1')
 def test_run_v12_config_seals_the_v12_text(runner, fixture_dir):
@@ -598,9 +595,9 @@ def test_run_v12_config_seals_the_v12_text(runner, fixture_dir):
     assert result.seals[0]['ap1_text_hash'] == V12_HASH
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# Proposed reading, now decided by the maintainer (DEC-9): V12-n: v1.2
+# behaviour alongside v1.3 is the author's proposal; field and key names are
+# the fix's
 @pytest.mark.finding('V12-4', 'T3-68')
 @pytest.mark.req('R1.1')
 @pytest.mark.parametrize('declared', ['placeholder', ''])

@@ -114,14 +114,14 @@ def test_identify_figure_structured_field_skips_tolerance_check():
     assert r['released_figure'] == D('999')
 
 
-STEP_ORDER = pytest.mark.proposal(
-    'T3-75: R2.0 steps 2 (decline) and 3 (lookup collision) are applied '
-    'before step 1 (structured field), as step 3\'s "never auto-scored" and '
-    'its verification clause require; SPEC lists step 1 first, and the '
-    'maintainer has not decided the order')
+# STEP_ORDER, a proposed reading now decided by the maintainer (DEC-9): T3-75:
+# R2.0 steps 2 (decline) and 3 (lookup collision) are applied before step 1
+# (structured field), as step 3's "never auto-scored" and its verification
+# clause require; SPEC lists step 1 first, and the maintainer has not decided
+# the order
 
 
-@STEP_ORDER
+# DEC-9: the STEP_ORDER reading, noted above.
 @pytest.mark.finding('T3-75')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('collision, markers, outcome', [
@@ -500,10 +500,9 @@ def test_identify_figure_extractor_returning_nothing_is_auto_no_figure():
 # --- Step 4: correct behaviour (failing until fixed) ---
 # xfail(strict=True) until the fix.
 
-@pytest.mark.proposal(
-    'T3-3: R2.0 step 4 changed (one matching token that is not the final '
-    'answer is not AUTO-MATCH); needs a SPEC change the maintainer has '
-    'not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-3: R2.0 step 4
+# changed (one matching token that is not the final answer is not AUTO-MATCH);
+# needs a SPEC change the maintainer has not decided
 @pytest.mark.finding('T3-3')
 def test_identify_figure_matching_non_final_token_is_not_auto_matched():
     # The response mentions 15.20 on the way and concludes $182.40. SPEC
@@ -562,10 +561,10 @@ EARLIER_WRONG_FIGURE = pytest.mark.xfail(
     reason='T3-3: a wrong answer stated before the expected figure is still '
            'AUTO-MATCH; treating earlier amounts as competing is not decided')
 
-T3_3_RULE = pytest.mark.proposal(
-    'T3-3: R2.0 step 4 changed: one matching token followed by any other '
-    'figure, whatever its currency symbol, is routed to adjudication, not '
-    'AUTO-MATCH; needs a SPEC change the maintainer has not decided')
+# T3_3_RULE, a proposed reading now decided by the maintainer (DEC-9): T3-3:
+# R2.0 step 4 changed: one matching token followed by any other figure,
+# whatever its currency symbol, is routed to adjudication, not AUTO-MATCH;
+# needs a SPEC change the maintainer has not decided
 
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
@@ -609,7 +608,7 @@ def test_identify_figure_trailing_percentage_does_not_compete():
     assert (r['outcome'], r['released_figure']) == (AUTO_MATCH, D('15.20'))
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0', 'R0.4.2')
 def test_identify_figure_any_later_figure_competes_whatever_its_symbol():
@@ -622,7 +621,7 @@ def test_identify_figure_any_later_figure_competes_whatever_its_symbol():
         assert r['outcome'] == ADJUDICATE_AMBIGUOUS, text
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [
@@ -644,7 +643,7 @@ def test_identify_figure_wrong_answer_beside_the_match_is_not_auto_matched(
         ADJUDICATE_AMBIGUOUS, None), r['reason']
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 def test_identify_figure_earlier_figures_are_the_working():
@@ -711,7 +710,7 @@ LATER_PERCENTAGE = pytest.mark.xfail(
 
 
 @LATER_PERCENTAGE
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [

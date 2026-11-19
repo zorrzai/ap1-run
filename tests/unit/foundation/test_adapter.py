@@ -106,13 +106,13 @@ RAW_BODY = ('{"model":"m","x": 15.200, "choices":[{"message":{"role":'
             '"assistant","content":"15.20 \\u2212 0.00 = 15.20 −"}}],'
             '"id": "r1"}')
 
-RAW_BYTES = ("R0.2 'unmodified' read as byte for byte: each answered round "
-             "keeps the response body as received, as text (response_raw), "
-             "beside the parsed response every reader uses; the reading and "
-             "the field are this test's proposal, for review")
+# RAW_BYTES, a proposed reading now decided by the maintainer (DEC-9): R0.2
+# 'unmodified' read as byte for byte: each answered round keeps the response
+# body as received, as text (response_raw), beside the parsed response every
+# reader uses; the reading and the field are this test's proposal, for review
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2')
 def test_send_keeps_the_body_text_byte_for_byte(transport):
@@ -125,7 +125,7 @@ def test_send_keeps_the_body_text_byte_for_byte(transport):
     assert adapter.raw_text(raw).encode('utf-8') == RAW_BODY.encode('utf-8')
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2')
 def test_send_keeps_the_text_of_a_list_body(transport):
@@ -137,7 +137,7 @@ def test_send_keeps_the_text_of_a_list_body(transport):
     assert adapter.raw_text(raw) == '[1.50, {"b": 1, "a": 2}]'
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2')
 @pytest.mark.parametrize('body, parsed', [
@@ -160,7 +160,7 @@ def test_raw_text_of_a_response_not_from_send_is_none():
     assert adapter.raw_text(None) is None
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2')
 def test_send_200_body_not_utf8_raises_adapter_error(transport):

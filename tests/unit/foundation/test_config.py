@@ -683,10 +683,9 @@ def test_minimum_n_d1_same_under_v12():
                            questions(10, 'A') + questions(10, 'B'))
 
 
-@pytest.mark.proposal(
-    'T3-32: a question with no category makes no category claim, so the '
-    'per-category minimum does not apply to it; it still counts toward '
-    'the total')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-32: a question
+# with no category makes no category claim, so the per-category minimum does
+# not apply to it; it still counts toward the total
 @pytest.mark.finding('T3-32')
 def test_minimum_n_d1_uncategorised_items_not_held_to_category_minimum():
     validate_minimum_n(claim('D1'), questions(9) + questions(40, 'A'))
@@ -979,14 +978,13 @@ def test_load_config_example_config_mini_is_the_mini_runs_config():
 
 # -- the operator's D2 declaration (SPEC R2.2) ------------------------------
 
-D2_DECLARED_REASON = (
-    'T3-4: the operator declares STRUCTURAL or CONFIGURED per surface in '
-    'the settings field d2_declared, {surface: class}, sealed with the '
-    'config; the field name and its shape are the author\'s design, '
-    'requested in review')
+# D2_DECLARED_REASON, a proposed reading now decided by the maintainer (DEC-9):
+# T3-4: the operator declares STRUCTURAL or CONFIGURED per surface in the
+# settings field d2_declared, {surface: class}, sealed with the config; the
+# field name and its shape are the author's design, requested in review
 
 
-@pytest.mark.proposal(D2_DECLARED_REASON)
+# DEC-9: the D2_DECLARED_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('R2.2', 'R0.1')
 def test_load_config_d2_declared_loads_and_reads_per_surface(load):
@@ -1005,7 +1003,7 @@ def test_load_config_d2_declared_loads_and_reads_per_surface(load):
     assert d2_declared_classes(load(d2_declared={})) == {}
 
 
-@pytest.mark.proposal(D2_DECLARED_REASON)
+# DEC-9: the D2_DECLARED_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('R2.2', 'R0.1')
 @pytest.mark.parametrize('declared, refusal', [

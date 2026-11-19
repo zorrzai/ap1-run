@@ -853,9 +853,8 @@ def test_summary_d71_all_ev0_has_no_observations():
     assert all(f['n'] == 0 for f in figures.values()), figures
 
 
-@pytest.mark.proposal(
-    'T3-11: n counts questions, not executions; no decision covers what n '
-    'counts')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-11: n counts
+# questions, not executions; no decision covers what n counts
 @pytest.mark.finding('T3-11')
 def test_summary_d71_n_counts_questions_not_repeats():
     # Correct (AP-1 v1.3 D7.1 "proportion of computable questions",
@@ -869,10 +868,10 @@ def test_summary_d71_n_counts_questions_not_repeats():
     assert (base['failures'], base['n']) == (0, 2)
 
 
-@pytest.mark.proposal(
-    'T3-11: a question fails if any repeat did not invoke (no decision '
-    'covers the rule); each failing question is listed with its '
-    'NOT-INVOKED repeats out of its observed repeats')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-11: a question
+# fails if any repeat did not invoke (no decision covers the rule); each
+# failing question is listed with its NOT-INVOKED repeats out of its observed
+# repeats
 @pytest.mark.finding('T3-11')
 def test_summary_d71_figure_lists_failing_questions_with_counts():
     # The two-question failure case: Q02 NOT-INVOKED in 2 of 3 repeats,
@@ -892,10 +891,9 @@ def test_summary_d71_figure_lists_failing_questions_with_counts():
 
 # -- T3-10: a refusal is in no D7.1 count ----------------------------------
 
-@pytest.mark.proposal(
-    'T3-10: a refusal or content-filter stop is out of D7.1\'s n, '
-    'whatever came before it; a reading of section 6.8, proposed, not '
-    'decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-10: a refusal or
+# content-filter stop is out of D7.1's n, whatever came before it; a reading of
+# section 6.8, proposed, not decided
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R2.3', 'AP-1 §6.8')
 @pytest.mark.parametrize('kind', ['content_filter', 'refusal'],
@@ -924,10 +922,9 @@ def test_summary_refusal_is_out_of_d71_and_counted_adjudicated(kind):
                                'adjudicated_n': 1}
 
 
-@pytest.mark.proposal(
-    'T3-10: a refusal or content-filter stop is out of D7.1\'s n, '
-    'whatever came before it; a reading of section 6.8, proposed, not '
-    'decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-10: a refusal or
+# content-filter stop is out of D7.1's n, whatever came before it; a reading of
+# section 6.8, proposed, not decided
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R2.3', 'AP-1 §6.8')
 @pytest.mark.parametrize('kind', ['content_filter', 'refusal'],

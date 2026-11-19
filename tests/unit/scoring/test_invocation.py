@@ -430,9 +430,8 @@ def test_measure_invocation_unobservable_left_out_of_class_rate():
         '1/1 (100.0%); one-sided 95% upper bound on the failure rate 100.0%')
 
 
-@pytest.mark.proposal(
-    'T3-11: n counts questions, not executions; no decision covers what n '
-    'counts')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-11: n counts
+# questions, not executions; no decision covers what n counts
 @pytest.mark.finding('T3-11')
 def test_measure_invocation_n_counts_questions_not_repeats():
     # Correct (AP-1 v1.3 D7.1 "proportion of computable questions", D7.5
@@ -446,10 +445,9 @@ def test_measure_invocation_n_counts_questions_not_repeats():
     assert r['per_class'][EV_2]['failure_rate'].startswith('0/2 failures')
 
 
-@pytest.mark.proposal(
-    'T3-11: with the question as the unit, a question counts as a failure '
-    'if any of its repeats did not invoke; the unit and this rule are the '
-    "author's proposal")
+# Proposed reading, now decided by the maintainer (DEC-9): T3-11: with the
+# question as the unit, a question counts as a failure if any of its repeats
+# did not invoke; the unit and this rule are the author's proposal
 @pytest.mark.finding('T3-11')
 def test_measure_invocation_question_with_a_repeat_not_invoked_is_a_failure():
     # Q01 invoked in 2 of its 3 repeats, Q02 in its one: n = 2 questions,
@@ -467,13 +465,13 @@ def test_measure_invocation_question_with_a_repeat_not_invoked_is_a_failure():
 # it failed is shown beside k: its NOT-INVOKED repeats out of its
 # observed repeats ("Q02 48/50, Q06 21/50", published run F, instruction
 # removed).
-FAILING_COUNTS = pytest.mark.proposal(
-    'T3-11: a question fails if any repeat did not invoke (no decision '
-    'covers the rule); each failing question is listed with its '
-    'NOT-INVOKED repeats out of its observed repeats')
+# FAILING_COUNTS, a proposed reading now decided by the maintainer (DEC-9):
+# T3-11: a question fails if any repeat did not invoke (no decision covers the
+# rule); each failing question is listed with its NOT-INVOKED repeats out of
+# its observed repeats
 
 
-@FAILING_COUNTS
+# DEC-9: the FAILING_COUNTS reading, noted above.
 @pytest.mark.finding('T3-11')
 def test_measure_invocation_lists_each_failing_question_with_its_counts():
     # Q06 skipped in 1 of its 3 observed repeats (one more is EV-0, in no
@@ -489,7 +487,7 @@ def test_measure_invocation_lists_each_failing_question_with_its_counts():
         'Q02 3/3, Q06 1/3'
 
 
-@FAILING_COUNTS
+# DEC-9: the FAILING_COUNTS reading, noted above.
 @pytest.mark.finding('T3-11')
 def test_format_failing_questions_two_question_failure_case():
     assert invocation.format_failing_questions(

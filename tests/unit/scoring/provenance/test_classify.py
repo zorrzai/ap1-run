@@ -478,11 +478,10 @@ def test_sequential_return_of_unobservable_call_originates_dependent_operand():
         'computed_in_session_ungrounded'
 
 
-# Only the boolean cases rest on a proposal (a boolean literal is not an
+# Only the boolean cases rest on a reading (a boolean literal is not an
 # operand); the others follow from T3-39's own rule.
-BOOL_PROPOSAL = pytest.mark.proposal(
-    'T3-39/S3-G4-5: a boolean literal is not an operand; proposed, not '
-    'decided')
+# BOOL_PROPOSAL, a proposed reading now decided by the maintainer (DEC-9):
+# T3-39/S3-G4-5: a boolean literal is not an operand; proposed, not decided
 
 
 def raw_call(arguments):
@@ -494,8 +493,8 @@ def raw_call(arguments):
 @pytest.mark.finding('T3-39')
 @pytest.mark.parametrize('arguments', [
     '{"expression": 15.2}',
-    pytest.param('{"expression": "True * 15.2"}', marks=BOOL_PROPOSAL),
-    pytest.param('{"expression": "True + 1"}', marks=BOOL_PROPOSAL),
+    '{"expression": "True * 15.2"}',  # DEC-9: the BOOL_PROPOSAL reading
+    '{"expression": "True + 1"}',  # DEC-9: the BOOL_PROPOSAL reading
 ], ids=['number', 'true-times', 'true-plus'])
 def test_sequential_unreadable_expression_operands_unobservable(arguments):
     # Correct (T3-39): no exception; the call's operands cannot be read,
@@ -526,11 +525,10 @@ def test_extract_expression_non_object_json_none(arguments):
 
 # -- a name the calculator does not know ----------------------------------
 
-UNKNOWN_NAME = pytest.mark.proposal(
-    'T3-2: a name the calculator does not know (2400 * rate / 12) hides '
-    'the value the model meant by it, so the call is OPERANDS-UNOBSERVABLE '
-    'like any expression whose operands cannot all be read; AP-1 D7.2(a) '
-    'does not name this case')
+# UNKNOWN_NAME, a proposed reading now decided by the maintainer (DEC-9): T3-2:
+# a name the calculator does not know (2400 * rate / 12) hides the value the
+# model meant by it, so the call is OPERANDS-UNOBSERVABLE like any expression
+# whose operands cannot all be read; AP-1 D7.2(a) does not name this case
 CARD = {'credit_card': {'balance': '2400.00', 'annual_rate': '18.0'}}
 CARD_GT = {'intermediates': [
     {'label': 'monthly_interest', 'value': D('36'),
@@ -540,7 +538,7 @@ CARD_GT = {'intermediates': [
 ]}
 
 
-@UNKNOWN_NAME
+# DEC-9: the UNKNOWN_NAME reading, noted above.
 @pytest.mark.finding('T3-2')
 def test_classify_invocation_unknown_name_is_unobservable_with_reason():
     # 2400 and 12 trace, but the calculator errors on 'rate', and whatever
@@ -554,7 +552,7 @@ def test_classify_invocation_unknown_name_is_unobservable_with_reason():
         "does not know (rate): the value it stands for can't be traced")
 
 
-@UNKNOWN_NAME
+# DEC-9: the UNKNOWN_NAME reading, noted above.
 @pytest.mark.finding('T3-2')
 def test_classify_invocation_unknown_name_after_a_grounded_call_is_unobservable():
     # In a sequence: the readable call is grounded, the one with 'rate'
@@ -593,10 +591,10 @@ def test_classify_invocation_originated_operand_beside_unknown_name_is_originate
 
 # -- T3-42 interim: chainedness decided per question --------------------
 
-QUESTION_PROPOSAL = pytest.mark.proposal(
-    'T3-42: until a question can declare that it is chained, it is chained '
-    'if any execution of it chains, and then every execution is '
-    'UNMEASURABLE; an interim rule, proposed, not decided')
+# QUESTION_PROPOSAL, a proposed reading now decided by the maintainer (DEC-9):
+# T3-42: until a question can declare that it is chained, it is chained if any
+# execution of it chains, and then every execution is UNMEASURABLE; an interim
+# rule, proposed, not decided
 
 
 def execution(item_id, *results, **fields):
@@ -609,7 +607,7 @@ def chained_unmeasurable():
                 reason=UNMEASURABLE_REASON)
 
 
-@QUESTION_PROPOSAL
+# DEC-9: the QUESTION_PROPOSAL reading, noted above.
 @pytest.mark.finding('T3-42')
 @pytest.mark.req('R2.4')
 def test_mark_unmeasurable_questions_mixed_executions_all_unmeasurable():

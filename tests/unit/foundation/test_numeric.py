@@ -401,13 +401,13 @@ def test_parse_decimal_grammar_refuses_malformed(text, decimal_sep,
 
 
 # S3-G1-7: what R0.4.2's "digits" are is a SPEC reading, decided in review.
-ASCII_DIGITS_READING = (
-    'S3-G1-7: SPEC reading, decided in review: the digits of the R0.4.2 '
-    'grammar are ASCII 0-9 only, so other scripts\' digits neither parse '
-    'nor extract')
+# ASCII_DIGITS_READING, a proposed reading now decided by the maintainer
+# (DEC-9): S3-G1-7: SPEC reading, decided in review: the digits of the R0.4.2
+# grammar are ASCII 0-9 only, so other scripts' digits neither parse nor
+# extract
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 @pytest.mark.parametrize('text', [
@@ -679,7 +679,7 @@ def test_extract_same_separators_unambiguous_token_passes():
     assert values('1780', decimal_sep='.', grouping_sep='.') == ['1780']
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 def test_extract_non_ascii_digits_are_not_tokens():
@@ -687,7 +687,7 @@ def test_extract_non_ascii_digits_are_not_tokens():
     assert values('\u0663') == []
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 def test_arabic_indic_and_full_width_three_neither_parse_nor_extract():

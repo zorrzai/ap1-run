@@ -1,7 +1,7 @@
 """Report §3: D5 and D6 items per kind, and "not a full AP-1 D5 result"
 (or D6) where a fixed kind has no item (SPEC R0.1, R3.3).
 
-A SPEC change proposed in step 5, so every test here is marked proposal.
+A SPEC change proposed in step 5 and decided by the maintainer (DEC-9).
 """
 
 import pytest
@@ -9,12 +9,10 @@ import pytest
 from ap1_run.foundation.config import FIXED_KINDS, KIND_LABEL_FIELD, kind_counts
 from ap1_run.reporting import report
 
-pytestmark = [
-    pytest.mark.proposal(
-        'D5/D6 kinds: the per-kind counts and the "not a full AP-1 result" '
-        "line are a SPEC R0.1/R3.3 change of the author's, for the "
-        'maintainer'),
-    pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
+# A proposed SPEC change, now decided by the maintainer (DEC-9): D5/D6
+# kinds: the per-kind counts and the "not a full AP-1 result" line are a SPEC
+# R0.1/R3.3 change of the author's, for the maintainer
+pytestmark = [pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
 
 
 def section3(questions, claimed=(), version='v1.3'):

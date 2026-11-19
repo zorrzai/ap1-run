@@ -342,9 +342,9 @@ def hash_after(tmp_path, change, files=CLONE):
     return before, compute_runner_source_hash(str(root))
 
 
-@pytest.mark.proposal(
-    'T3-70: runner_source_hash covers src/ap1_run/ and VERSION only; the '
-    'scope is proposed, not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-70:
+# runner_source_hash covers src/ap1_run/ and VERSION only; the scope is
+# proposed, not decided
 @pytest.mark.finding('T3-70')
 @pytest.mark.parametrize('change', [
     {'tests/unit/test_run.py': b'def test_x(): assert 1\n'},
@@ -356,9 +356,9 @@ def test_source_hash_editing_tests_leaves_it_unchanged(tmp_path, change):
     assert after == before
 
 
-@pytest.mark.proposal(
-    'T3-70: runner_source_hash covers src/ap1_run/ and VERSION only; the '
-    'scope is proposed, not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-70:
+# runner_source_hash covers src/ap1_run/ and VERSION only; the scope is
+# proposed, not decided
 @pytest.mark.finding('T3-70')
 @pytest.mark.parametrize('change', [
     {'tools/verify_run_seal.py': b'print(2)\n'},
@@ -368,9 +368,9 @@ def test_source_hash_editing_tools_leaves_it_unchanged(tmp_path, change):
     assert after == before
 
 
-@pytest.mark.proposal(
-    'T3-70: runner_source_hash covers src/ap1_run/ and VERSION only; the '
-    'scope is proposed, not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-70:
+# runner_source_hash covers src/ap1_run/ and VERSION only; the scope is
+# proposed, not decided
 @pytest.mark.finding('T3-70')
 @pytest.mark.parametrize('venv', ['.venv', 'venv'])
 def test_source_hash_venv_inside_clone_leaves_it_unchanged(tmp_path, venv):
@@ -380,9 +380,9 @@ def test_source_hash_venv_inside_clone_leaves_it_unchanged(tmp_path, venv):
     assert after == before
 
 
-@pytest.mark.proposal(
-    'T3-70: runner_source_hash covers src/ap1_run/ and VERSION only; the '
-    'scope is proposed, not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-70:
+# runner_source_hash covers src/ap1_run/ and VERSION only; the scope is
+# proposed, not decided
 @pytest.mark.finding('T3-70')
 def test_source_hash_scratch_file_outside_package_leaves_it_unchanged(
         tmp_path):
@@ -391,9 +391,9 @@ def test_source_hash_scratch_file_outside_package_leaves_it_unchanged(
     assert after == before
 
 
-@pytest.mark.proposal(
-    'T3-70: runner_source_hash covers src/ap1_run/ and VERSION only; the '
-    'scope is proposed, not decided')
+# Proposed reading, now decided by the maintainer (DEC-9): T3-70:
+# runner_source_hash covers src/ap1_run/ and VERSION only; the scope is
+# proposed, not decided
 @pytest.mark.finding('T3-70')
 def test_source_hash_editing_version_file_changes_it(tmp_path):
     before, after = hash_after(tmp_path, {'VERSION': b'v1.3.2 abcdef0\n'})
