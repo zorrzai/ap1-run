@@ -123,9 +123,15 @@ def main(argv=None):
     # -- Load the inputs: each file is read once; the bytes read are the
     # bytes sealed and executed (T3-72). The ground-truth module is loaded
     # from ground_truth_example.py itself, not through the import path.
-    # The fixture directory stays on sys.path for calculator_tool.
+    # The fixture directory is on sys.path only while they load (for a
+    # sibling module either imports), and is removed after, as
+    # tools/verify_run_seal.py does: the engine's import of calculator_tool
+    # finds the module loaded from its sealed bytes (sys.modules).
     sys.path.insert(0, fixture_dir)
-    inputs = read_inputs(fixture_dir)
+    try:
+        inputs = read_inputs(fixture_dir)
+    finally:
+        sys.path.remove(fixture_dir)
     fixture = inputs.fixture
     questions = inputs.questions
     gt_module = inputs.ground_truth
