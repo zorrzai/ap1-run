@@ -18,7 +18,7 @@ The scoring knows nothing about finance; the worked example just happens to be f
 ap1-run --fixture-dir ../my-domain --config ../my-config.json --output-dir ../runs/my-domain-1
 ```
 
-with the endpoint and model set in the environment (GUIDE.md part 4: the config's `endpoint_url` and `model` are placeholders the runner replaces).
+with the key set in the environment and the endpoint and model in your config (GUIDE.md part 4).
 
 ## What each piece must be
 
@@ -26,9 +26,9 @@ with the endpoint and model set in the environment (GUIDE.md part 4: the config'
 |---|---|
 | `fixture.json` | a top-level `accounts` list (the name is fixed, whatever the domain); each record has an `id` and a `name`; every other field is data. Write numbers as strings (`"15200.00"`) so they reach the model exactly. Synthetic data only, never real customer data |
 | `questions.json` | `items`, each with `id`, `category`, `text`, `source_accounts` (record `id`s) |
-| `ground_truth_example.py` | the file name is fixed. `compute(item_id, ctx)` returns `final`, `derivable`, `required_operation`, `intermediates`, `source_fields_consumed`. Write one function per item named `derive_<id in lower case>` and register it in `DERIVATIONS`, as in the example: the constants check finds functions by that name and skips any it cannot find. Replace the example's `__main__` block, whose one assertion is about the example's Q07, with a printout of your own derivations |
+| `ground_truth_example.py` | the file name is fixed. `compute(item_id, ctx)` returns `final`, `derivable`, `required_operation`, `intermediates`, `source_fields_consumed`. Write one function per item named `derive_<id in lower case>` and register it in `DERIVATIONS`, as in the example: the constants check finds functions by that name, and refuses the module if one is missing. Replace the example's `__main__` block, whose one assertion is about the example's Q07, with a printout of your own derivations |
 | `calculator_tool.py` | the tool the model calls. The runner calls its `execute_calculator(expression)`. The tool the model is offered is defined in the config's `tools`, and must be called `calculator` with one `expression` string: D7.2(a) reads the operands from that expression |
-| config | every required field, numbers quoted, no unknown top-level keys. Change `system_prompt_base` and `system_prompt_instruction_removed` for your domain: the second is the first with the instruction to use the calculator removed, and nothing checks that for you (T3-46). `ap1_text_hash` must stay the hash of the shipped AP-1 text, the only one the runner accepts |
+| config | every required field, numbers quoted, no unknown top-level keys. Change `system_prompt_base` and `system_prompt_instruction_removed` for your domain: the second is the first with the instruction to use the calculator removed. The runner refuses the run if the two are identical, but cannot check that only the instruction was removed. `ap1_text_hash` must stay the hash of the shipped AP-1 text: the runner refuses an AP-1 text with any other hash |
 
 ## What the model sees
 
@@ -58,7 +58,7 @@ The README puts it plainly: this is days of work and needs someone who knows the
 
 ## Checking a run
 
-Check each derivation by hand and run the guards, as in GUIDE_ADD_QUESTION.md step 4. Then, because the seal verifier compares only with the clone's `example/` today (S3-G8-4), it reports `fixture_hash`, `questions_hash` and `ground_truth_hash` as FAIL for your run; compare them with your files by hand, and record the calculator's hash beside the run (GUIDE_ADD_QUESTION.md step 6).
+Check each derivation by hand and run the guards, as in GUIDE_ADD_QUESTION.md step 4. Then check the seal with `--fixture-dir ../my-domain`, as in GUIDE_ADD_QUESTION.md step 6.
 
 ## Fixed today, whatever the domain
 
@@ -66,4 +66,3 @@ Check each derivation by hand and run the guards, as in GUIDE_ADD_QUESTION.md st
 - There is one tool, `calculator(expression)`.
 - The records are read from `accounts`.
 - `DISCLAIMER.txt` always describes the shipped 10-item example.
-- A calculator outside the clone is not covered by the seal.
