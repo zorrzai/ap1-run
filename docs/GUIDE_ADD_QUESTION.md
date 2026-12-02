@@ -6,13 +6,11 @@ The example is ten personal-finance questions over five synthetic accounts (`sav
 
 ## 1. Work on a copy outside the clone
 
-Editing `example/` in place changes the runner's source hash (the ground-truth module is a `.py` file in the clone), so your runs no longer match any release. Copy the whole directory instead, **including `calculator_tool.py`**: the runner loads the calculator from the fixture directory, and if it is missing every tool call fails with an error that goes to the model, not to your console.
+Leave `example/` as shipped: the tests and the seal verifier's defaults read it. Copy the whole directory instead, **including `calculator_tool.py`**: the runner loads the calculator from the fixture directory, and seals it with the other inputs; without it the run stops before it starts.
 
 ```bash
 cp -R example ../my-example       # from the clone root
 ```
-
-A calculator outside the clone is not covered by the seal (its hash is in no seal field), so you will record its hash yourself in step 6.
 
 ## 2. The question: `questions.json`
 
@@ -68,7 +66,7 @@ DERIVATIONS["Q11"] = derive_q11
 
 The rules (the contract is in the module's docstring and SPEC R3.1):
 
-- Name the function `derive_` plus the item id in lower case (`derive_q11`). The constants check finds functions by that name and silently skips any it cannot find.
+- Name the function `derive_` plus the item id in lower case (`derive_q11`). The constants check finds functions by that name, and refuses the module if one is missing.
 - Compute from `ctx`, reading fields as `ctx["account"]["field"]`; never write an answer or an intermediate as a number.
 - Every number you do write must be a genuine constant of the problem (months in a year, the percent base), written `D("...")`, and must appear as a `{"constant": "..."}` input. Each declared constant widens what counts as grounded, so keep to the ones the problem needs.
 - List every intermediate, with typed inputs, and every source field you read.
@@ -83,7 +81,7 @@ python ../my-example/ground_truth_example.py
 
 and check that Q11's printed value is 1042.25. The `ALL PASS` at the end comes from the module's one built-in assertion, about Q07's rounding; it does not check your question.
 
-**The ground-truth guards.** These three checks are in the seal code, but a live run does not call them yet (T3-7), so run them by hand, from the clone root:
+**The ground-truth guards.** A run calls these three checks before it seals, and refuses the module if one fails. To run them without a run (no key, no endpoint), from the clone root:
 
 ```bash
 python - ../my-example <<'PY'
@@ -104,31 +102,29 @@ for check in (perturbation_check, source_fields_check, declared_constants_check)
 PY
 ```
 
-All three should print `PASS`. They catch the plain mistakes: replace `total = cc_int + m_int` with `total = D("1042.25")` and the perturbation check reports `constant-returning module detected` and the constants check reports `undeclared numeric literals. Q11: D("1042.25")`.
+All three should print `PASS`. They catch the plain mistakes: replace `total = cc_int + m_int` with `total = D("1042.25")` and the perturbation check reports `the module's output does not follow its declared source fields` and the constants check reports `undeclared numeric literals. Q11: D("1042.25")`.
 
-They are partial checks. They do not catch a wrong formula (`cc_int - m_int` passes all three: that is what the hand calculation is for). They do not see a literal written other than `D("...")`, such as `Decimal("4")` or a bare `4` (S3-G3-1), or a read other than `ctx[a][f]`, such as `.get()` (T3-8). Keep to the example's style and they mean what they say.
+They are partial checks. They do not catch a wrong formula (`cc_int - m_int` passes all three: that is what the hand calculation is for). The constants check does not see a number held in a name (`s = "1.05"`, then `D(s)`) or written on one line with another statement (`if x: y = D("1.05")`) (S3-G3-1), and the source-fields check does not see a field read as `dict.get(account, field)`; README § "Writing your own fixture" lists every known gap. Keep to the example's style and they mean what they say.
 
 ## 5. Run it
 
-With the endpoint variables from GUIDE.md part 4 set:
+With the key set and your own config, as in GUIDE.md part 4:
 
 ```bash
-ap1-run --fixture-dir ../my-example --config example/config.demo.json --output-dir ../runs/q11
+ap1-run --fixture-dir ../my-example --config ../my-config.json --output-dir ../runs/q11
 ```
 
-The console says `Running 11 items x 2 conditions x 3 repeats`, and Q11's lines appear among the others. `DISCLAIMER.txt` still says "the fixture is the shipped example (10 items)": its text is fixed, not read from your inputs.
+The console says `Running 11 items x 2 conditions x 3 repeats`, and Q11's lines appear among the others. `DISCLAIMER.txt` still says "the fixture is the shipped example (10 items, burned under AP-1 §5.8)": its text is fixed, not read from your inputs.
 
 ## 6. Check the seal
 
-Today `tools/verify_run_seal.py` compares a run only with the clone's `example/`, so for a run made with `--fixture-dir` it reports `questions_hash` and `ground_truth_hash` as FAIL, with a note about erratum E3 that does not apply to your run (S3-G8-4). Until that is fixed, compare those hashes in `report.md` § 1 with your files by hand, and record the calculator's hash beside the run, since no seal field covers it:
+Give the seal verifier the fixture directory the run used, from the clone root:
 
 ```bash
-shasum -a 256 ../my-example/questions.json ../my-example/ground_truth_example.py \
-              ../my-example/fixture.json ../my-example/calculator_tool.py
-# Linux: sha256sum ...   Windows: certutil -hashfile FILE SHA256
+python tools/verify_run_seal.py --fixture-dir ../my-example ../runs/q11   # ends "RESULT: PASS (14 checks, 1 warnings)"
 ```
 
-The first three must equal `questions_hash`, `ground_truth_hash` and `fixture_hash` in § 1.
+The warning is `runner_modified`, as in GUIDE.md part 4. Without `--fixture-dir` the verifier compares the run with the clone's `example/`, and reports `questions_hash`, `ground_truth_hash` and `expected_values_hash` as FAIL.
 
 ## Decide before you run
 
@@ -142,7 +138,7 @@ Tolerance (`answer_tolerance`, inclusive), quantisation, permitted transformatio
 | `ContextError: source_account ... not found in fixture` | `source_accounts` names an id not in `fixture.json` | use the account's `id` |
 | `ValueError: no derivation registered for 'Q11'` | the function is not in `DERIVATIONS`, or sits below `__main__` | step 3 |
 | `NameError: name 'DERIVATIONS' is not defined` | the registration line is above the table | step 3 |
-| tool results `{"error": "No module named 'calculator_tool'"}` in `smoke_run.jsonl` | `calculator_tool.py` not in the fixture directory | copy it there |
-| `verify_run_seal.py` fails `questions_hash`, `ground_truth_hash` (and `fixture_hash` if you changed it) | the run used `--fixture-dir` (S3-G8-4) | compare by hand (step 6) |
+| `FileNotFoundError: ... calculator_tool.py` before the first request | `calculator_tool.py` not in the fixture directory | copy it there |
+| `verify_run_seal.py` fails `questions_hash`, `ground_truth_hash`, `expected_values_hash` (and `fixture_hash` if you changed it) | the run used `--fixture-dir`, and the verifier was not given it | add `--fixture-dir ../my-example` (step 6) |
 
 For anything else, see GUIDE.md part 5.

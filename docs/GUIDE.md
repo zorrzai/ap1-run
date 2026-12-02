@@ -12,7 +12,7 @@ This guide is for someone who has never seen ap1-run. Read it top to bottom and 
 | [6. Limits today](#6-limits-today) | what does not work yet | |
 | [7. What comes next](#7-what-comes-next) | companion guides: your own questions and examples | |
 
-The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing, environment variables and the key; for the rest, use Git Bash or WSL. Parts 2 and 3 were checked on macOS with Python 3.11, offline. Part 4 follows the code; it was not checked against a live model for this guide.
+The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing, environment variables and the key; for the rest, use Git Bash or WSL. Parts 2 and 3 were checked on macOS with Python 3.11, offline. Part 4 was checked against a stand-in endpoint on the same machine, not a live model.
 
 **Codes such as T3-6.** Where the guide says something does not work as it should, it gives the code of the known defect in brackets: T3-6, V12-2, S3-G3-1 and so on. Each code is an entry in the project's register of known defects, [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md), which says what is wrong and where in the code. Each code below links to the register; search the page for the code. Every defect named in this guide is still open, or only partly fixed, on `main`.
 
