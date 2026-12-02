@@ -224,17 +224,15 @@ These known defects can make figures in the report look better than they are. Ea
 
 This part runs the worked example against a real model. The endpoint must speak OpenAI-compatible chat completions with tool calling, including the follow-up requests that carry the calculator's results (`role: "tool"` messages). The runner sends the key as `Authorization: Bearer <key>`; an endpoint that expects the key in another header answers HTTP 401.
 
-You tell the runner where to send requests with environment variables. They are read when the run starts; all but the key are recorded in the report.
+You tell the runner where to send requests in the config file: its `endpoint_url` (the full chat-completions URL) and `model` (the model name sent with each request) are used exactly as written, and recorded in the report with every other setting. The only thing read from the environment is the API key, `AP1_SMOKE_API_KEY`, which is never recorded. Never put the key in a file, a config or a command line.
 
-| variable | default | meaning |
+| config | endpoint and model | executions |
 |---|---|---|
-| `AP1_SMOKE_API_KEY` | none: required | the API key. Never put it in a file, a config or a command line |
-| `AP1_SMOKE_ENDPOINT` | `https://api.openai.com/v1/chat/completions` | the full chat-completions URL |
-| `AP1_SMOKE_MODEL` | `gpt-4o-mini` | the model name sent with each request |
-| `AP1_SMOKE_TEMPERATURE` | the config's value | e.g. `1`; replaces the config's temperature |
-| `AP1_SMOKE_REASONING_EFFORT` | the config's value (`none`) | `omit` leaves out `reasoning_effort`, a setting for reasoning models that many endpoints reject |
+| `example/config.demo.json` | placeholders: `http://localhost:8080/v1/chat/completions`, `example-model-v1` | 60 (3 repeats) |
+| `example/config.json` | the same placeholders | 1,000 (50 repeats); the default |
+| `example/config_mini.json`, `example/config_sol.json` | OpenAI's endpoint, with the models of the published runs | 1,000 each |
 
-**Always set the endpoint and model in the environment.** The `endpoint_url` and `model` in a config file are placeholders: the runner replaces them with the environment values, or with the defaults above. Writing your endpoint into a config does nothing: without `AP1_SMOKE_ENDPOINT`, every request goes to OpenAI, and your API key with it. The first line the runner prints, `Endpoint: ...`, shows where it is sending. The URL is also recorded in the report, so don't put a secret in it. The runner follows HTTP redirects, so an endpoint that redirects can send your requests to another host ([T3-52](REVIEW_FINDINGS.md)).
+**Always run your own copy of a config.** Copy `example/config.demo.json` outside the clone and set its `endpoint_url` and `model`. The first line the runner prints, `Endpoint: ...`, shows where it is sending. The URL is also recorded in the report, so don't put a secret in it. The runner does not follow HTTP redirects, and it ignores proxy and certificate settings in the environment: it connects to the endpoint directly or not at all ([`SECURITY.md`](../SECURITY.md)).
 
 Give `--output-dir` every time: without it the run goes to `output/` in the clone and replaces the previous run's files; a directory that already holds a run is refused. Run this line on its own, then type or paste the key at the prompt; it is not shown or saved in your shell history:
 
@@ -245,29 +243,29 @@ printf 'API key: '; read -rs AP1_SMOKE_API_KEY; echo; export AP1_SMOKE_API_KEY
 Then:
 
 ```bash
-export AP1_SMOKE_ENDPOINT=https://your.host/v1/chat/completions
-export AP1_SMOKE_MODEL=your-model
-# export AP1_SMOKE_REASONING_EFFORT=omit   # uncomment if the endpoint rejects reasoning_effort
-ap1-run --config example/config.demo.json --output-dir ../runs/first
+cp example/config.demo.json ../my-config.json
+# edit ../my-config.json: "endpoint_url": "https://your.host/v1/chat/completions",
+#                          "model": "your-model"
+ap1-run --config ../my-config.json --output-dir ../runs/first
 ```
 
-**In PowerShell or cmd** (not tested for this guide), write each `export` in this guide as `$env:AP1_SMOKE_ENDPOINT = 'https://your.host/v1/chat/completions'` (cmd: `set AP1_SMOKE_ENDPOINT=https://...`).
+**In PowerShell or cmd** (not tested for this guide), the key is the only environment variable; set it as below.
 
 **Never type the key itself into a command, in any shell.** PowerShell saves the lines you type to a history file on disk, which outlives the window; bash and zsh keep a history file too. The runner's own "API key not found" message suggests exactly that (`$env:AP1_SMOKE_API_KEY = '<key>'`, `set AP1_SMOKE_API_KEY=<key>`, `export AP1_SMOKE_API_KEY=<key>`): don't follow it. On Windows, use one of these instead:
 
 - **PowerShell 7.1 or later:** run `$env:AP1_SMOKE_API_KEY = Read-Host 'API key' -MaskInput` and paste the key at the prompt. The key is not shown or saved in the history, and it lasts until you close the window or run `Remove-Item Env:AP1_SMOKE_API_KEY`. Windows PowerShell 5.1, the version built into Windows, has no `-MaskInput`; use the Credential Manager there.
 - **The Credential Manager** (any shell, including cmd, which has no way to hide what you type): the runner reads it on Windows when `AP1_SMOKE_API_KEY` is not set. Add a generic credential (Control Panel → Credential Manager → Windows Credentials) with address `ap1-smoke:openai`, user name `ap1-smoke` and the key as the password. It stays stored for your Windows account until you remove it there.
 
-**Start with `config.demo.json`**: 60 executions. The runner pauses half a second after each execution it scores, and a request that gets no reply waits up to 120 s and is tried up to three times, so expect a few minutes plus your model's own time, and a cost to match on a paid endpoint. `example/config.json`, the default, is the config of the published runs: 1,000 executions. Don't use `example/config_mini.json`: the config check refuses it today.
+**Start with your copy of `config.demo.json`**: 60 executions. The runner pauses half a second after each execution that gets a reply, and a request that gets no reply waits up to 120 s and is tried up to three times, so expect a few minutes plus your model's own time, and a cost to match on a paid endpoint. `example/config.json`, the default, and the configs of the published runs make 1,000 executions.
 
-**Watch the first lines.** Each execution prints one line: the question, condition and repeat, then three results. A healthy one looks like `Q01/base/r1: AUTO-MATCH | EV-2 PLATFORM-STRUCTURAL | INVOKED`: exactly one number in the answer matches the expected value (`AUTO-MATCH`), the endpoint recorded the calculator call (`EV-2`), and the calculator was used (`INVOKED`). Stop the run (Ctrl-C) if the first few show either of these:
+**Watch the first lines.** A run has two passes: first it sends every request and writes the transcript, then it scores the transcript. While it sends, each execution prints one line: the question, condition and repeat, then three results. A healthy one looks like `Q01/base/r1: EXECUTED | EV-2 PLATFORM-STRUCTURAL | INVOKED`: the system answered (`EXECUTED`), the endpoint recorded the calculator call (`EV-2`), and the calculator was used (`INVOKED`). Stop the run (Ctrl-C) if the first few show either of these:
 
-- `UNMEASURED`: the first request failed (wrong key, wrong URL, a parameter the endpoint rejects, a rate limit), so there is no answer to score. The reason is in the transcript; see the command below.
-- `UNMEASURABLE | EV-0 UNOBSERVABLE`: a later request failed, or the answer came back in a shape the runner cannot read. The cause is not recorded ([T3-35](REVIEW_FINDINGS.md)), and these executions are counted as calculator calls ([T3-1](REVIEW_FINDINGS.md)). Check that your endpoint accepts the follow-up request that carries the calculator's result.
+- `UNMEASURED`: the first request failed (wrong key, wrong URL, a parameter the endpoint rejects, a rate limit), or the answer was empty, so there is no answer to score. The reason is in the transcript; see the command below.
+- `EXECUTED | EV-0 UNOBSERVABLE`: a later request failed, or the answer came back in a shape the runner cannot read. These executions are in no D7.1 n; the cause is in the transcript and in report § 10. Check that your endpoint accepts the follow-up request that carries the calculator's result.
 
-Other lines describe the answer, not a failed request. `ADJUDICATE-...`: the answer was not one clear matching figure, so it goes to the adjudication sheets. `AUTO-NO-FIGURE`: no number in the answer. `NOT-INVOKED`: no calculator call. `UNMEASURABLE` with `EV-2`: the final reply had no text, usually an empty answer (on a reasoning model, often the reply-length limit, part 5), or the model was still calling the calculator after ten rounds.
+When every request has been sent, the scoring pass prints a line for each execution again, with what it found in the answer in place of `EXECUTED`. `AUTO-MATCH`: exactly one number in the answer matches the expected value. `ADJUDICATE-...`: the answer was not one clear matching figure, so it goes to the adjudication sheets. `AUTO-NO-FIGURE`: no number in the answer. `NOT-INVOKED`: no calculator call. `UNMEASURABLE`: the runner could not read the answer, or the model was still calling the calculator after ten rounds.
 
-The runner does not stop by itself when requests fail: it carries on and finishes with exit status 0. A rate-limit error (HTTP 429) is not retried and there is no back-off, so a burst of them leaves a scatter of UNMEASURED executions, and after any UNMEASURED execution the adjudication sheets may show the wrong answers ([T3-9](REVIEW_FINDINGS.md)). A stopped run writes no `report.md`. To see why the first requests failed:
+The runner does not stop by itself when requests fail: it carries on and finishes with exit status 0. A rate-limit error (HTTP 429) is not retried and there is no back-off, so a burst of them leaves a scatter of UNMEASURED executions. A stopped run writes no `report.md`. To see why requests failed:
 
 ```bash
 grep -oE '"error_state": "([^"\\]|\\.)*"' ../runs/first/smoke_run.jsonl | cut -c1-400 | sort | uniq -c
@@ -280,10 +278,10 @@ Fix the cause (part 5) and start again with a **new** `--output-dir`: the stoppe
 When the run finishes, check the seal from the clone root, then read the report (part 3):
 
 ```bash
-python tools/verify_run_seal.py ../runs/first     # ends "RESULT: PASS"
+python tools/verify_run_seal.py ../runs/first     # ends "RESULT: PASS (14 checks, 1 warnings)"
 ```
 
-Its two `does NOT match seal -- EXPECTED` lines are normal. `PASS` means the config, fixture, questions, ground-truth module and AP-1 text are the ones that were sealed. It does not check the runner's code or the whole transcript ([T3-19](REVIEW_FINDINGS.md), [T3-18](REVIEW_FINDINGS.md)). It reads a relative path from the clone root, not from where you are ([S3-G8-5](REVIEW_FINDINGS.md)), so run it there or give an absolute path.
+Its one `WARN  runner_modified` line is the warning above again, and normal on `main`. `PASS` means the config, fixture, questions, ground-truth module, calculator, expected values, AP-1 text and the runner's own code are the ones that were sealed, and every line of the transcript carries the seal. To check the expected values it runs the ground-truth module, as the run did, so verify only runs whose inputs you would run yourself.
 
 ---
 
