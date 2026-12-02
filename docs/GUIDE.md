@@ -152,7 +152,7 @@ Otherwise it is **originated**: the system brought it from somewhere other than 
 
 You need git and Python 3.11 or later (the project's automated tests use 3.11 and 3.12). Check with `python3 --version`. On macOS the system `python3` may be 3.9; install a newer one (for example from python.org or Homebrew) and use it by name below, e.g. `python3.12`.
 
-Make the virtual environment **outside** the clone. The runner fingerprints every `.py` file in the clone (`runner_source_hash`, part 1), so a `.venv/` inside it would give your runs a fingerprint that matches no release. The tests need no API key; the `unset` line makes sure none is in the shell, so nothing can reach a real endpoint with it by accident.
+Make the virtual environment next to the clone, as below. (Inside it would do no harm to your runs: the runner's fingerprint of its own code, `runner_source_hash`, covers only `src/ap1_run/` and `VERSION`.) The tests need no API key; the `unset` line makes sure none is in the shell, so nothing can reach a real endpoint with it by accident.
 
 ```bash
 git clone https://github.com/zorrzai/ap1-run.git
@@ -163,7 +163,7 @@ python --version                  # 3.11 or later
 cd ap1-run
 pip install -e '.[dev]'           # keep the quotes in bash/zsh; in cmd: pip install -e .[dev]
 unset AP1_SMOKE_API_KEY           # PowerShell: Remove-Item Env:AP1_SMOKE_API_KEY
-python -m pytest -q               # offline; about 1,760 passed, a few skipped
+python -m pytest -q               # offline; about 3,500 passed, a few skipped, some xfailed
 ```
 
 Install with `-e` (editable), as above; nothing else is supported. The runner looks for `example/`, `reference/` and `VERSION` beside its own code, and a plain `pip install .` puts the code somewhere else. `[dev]` adds the test tools.
@@ -187,7 +187,8 @@ It prints `PASS     clean` and `1/1 scenario runs match golden output` (the gold
 |---|---|
 | `report.md` | **the result.** Start here (see below) |
 | `adjudication_sheets.md` | the sheets on which a person scores what the runner cannot: D3–D6, and answers it could not read automatically. For a smoke test, read them; nothing reads them back |
-| `smoke_run.jsonl` | the transcript: two records per execution (one if its first request failed), the exchange (part 1, step 3) and which figure was taken as the answer. Only the endpoint's last reply is kept whole. Of the earlier ones only the model's messages are kept (inside the first request's record), not their token usage or other details, though AP-1 asks for every reply in full ([V12-3](REVIEW_FINDINGS.md)) |
+| `smoke_run.jsonl` | the transcript (part 1, step 3): one record per request (`"kind": "round"`), with the request as sent and the endpoint's reply in full, written as the reply arrives; then one record per execution, with every round again, the calculator calls and their results, the evidence class and the execution's status. Nothing in it is a score |
+| `pre_registration.json` | the seal and the configuration it sealed, written before the first request, so the run can be scored again from the transcript (`ap1-run --rescore`, README § "Scoring a transcript again") |
 | `smoke_summary.json` | the result of each execution, for tools to read |
 | `DISCLAIMER.txt` | the statement that this is a smoke test, not an AP-1 result |
 | `console.txt` | what the runner printed (a normal run prints it to the terminal): one line per execution, then a summary |
@@ -201,26 +202,21 @@ In the `clean` scenario the stand-in answers every question correctly, using the
 |---|---|
 | 1. Pre-Registration Record | the seal: the fingerprint of every input, and the `seal_hash` |
 | 2. Resolved Configuration | the config exactly as sent, after the environment settings (part 4) were applied. The API key is never recorded |
-| **3. Per-Dimension Results** | **which measures were taken. Only D1's rate is here; D7's figures are in §§ 4–7b and D2's in § 9. Read it with "Before you trust a figure" below** |
+| **3. Per-Dimension Results** | **which measures were taken, each with its n and the section that holds its figures. The example configs do not claim D1 (ten questions are below AP-1's minimum for it), so D1 reads "not claimed" here; its counts are still in § 8. Read it with "Before you trust a figure" below** |
 | 4. D7 Figures by Evidence Class | how many executions had each evidence class, then the evidence for each question |
 | D7.3 Transcription Fidelity | whether the figure reported is the one the calculator returned |
-| 5. Invocation Figures with Confidence Bounds | how often the calculator was used (D7.1), with the upper bound described in part 1, step 7, one row per condition. n counts the executions that got a reply: UNMEASURED ones drop out, EV-0 ones count as calls ([T3-1](REVIEW_FINDINGS.md)). Repeats of a question are counted as independent tries, so the bound looks tighter than it is ([T3-11](REVIEW_FINDINGS.md)) |
-| 6–7b | D7.2(a): the numbers that were originated (listed in § 7b; § 6's columns show `?`, [T3-64](REVIEW_FINDINGS.md)), and how many were grounded by each kind of match; D7.2(b): whether the calculation was the right one |
-| 8. Scoring Proportions | D1 and D7 as counts |
-| 9. D2 Reproducibility Mechanism Classes | meant to show how consistent each question's answers were across repeats; see "Before you trust a figure" below |
-| 10–13 | executions that produced no score, rounding and near-miss findings, measures not taken, and declared limitations. § 12 gives D3–D6 the wrong names ([T3-33](REVIEW_FINDINGS.md)); the right ones are in [AP-1 § 4](https://github.com/zorrzai/admissibility-protocol/blob/0e565f2996a233d2d1159fe0db76b3d35963b1cb/AP-1_v1.3_DRAFT_FOR_COMMENT.md?plain=1#L196) |
+| 5. Invocation Figures with Confidence Bounds | how often the calculator was used (D7.1), with the upper bound described in part 1, step 7, one row per condition. n counts questions; each failing question is listed with how many of its repeats did not use the calculator; EV-0 executions are in no n and are counted by evidence class. § 5a compares the two conditions (D7.8) |
+| 6–7b | D7.2(a): the numbers that were originated (§ 6), and how many were grounded by each kind of match (§ 7b); D7.2(b): whether the calculation was the right one (§ 7) |
+| 8. Scoring Proportions | D1 and D7 as counts, and AP-1's answer outcomes (§ 6.8) |
+| 9. D2 Determinism Mechanism Classes | how consistent each question's answers were across repeats, under each condition, for the figure and for the wording; § 9b, the conditions the runs were made under |
+| 10–13 | executions that produced no score, with the reason, rounding and near-miss findings, measures not taken, and declared limitations |
 
 ### Before you trust a figure
 
-These known defects make figures in the report look better or more complete than they are. Each is recorded, with its test, in [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md). In short: today a run shows that the method and your endpoint work, and the transcript shows each calculator call and final answer; the report's headline rates cannot yet be taken at face value.
+These known defects can make figures in the report look better than they are. Each is recorded, with its test, in [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md). In short: read the answers in the transcript, not only the rates.
 
-- **D1, accuracy ([T3-3](REVIEW_FINDINGS.md)).** An answer whose figure does not match is sent to the adjudication sheets instead of being scored wrong, so the automatic accuracy is 1 except in a rare case at the edge of the tolerance. An answer that mentions the right figure but concludes a different one can also score as correct. "Accuracy 1" does not mean the answers were right: read them.
-- **D7.1 counts what it could not read as a calculator call ([T3-1](REVIEW_FINDINGS.md)).** EV-0 executions, including those where a request after the first failed, are counted as successful calls. Check the evidence classes in § 4.
-- **An empty answer counts as not using the calculator ([T3-10](REVIEW_FINDINGS.md))**, which counts against the system. A reasoning model (one that works at length before it answers) can give an empty answer when it reaches the config's limit on reply length, `max_completion_tokens`.
-- **D7.2 can come out clean when it should not.** A calculator call that just repeats the answer, such as `calculator("15.20")`, scores as fully clean on D7 ([T3-6](REVIEW_FINDINGS.md)). An expression that starts with a space is accepted without its numbers being checked, and its result can then make later calls look grounded ([T3-2](REVIEW_FINDINGS.md)). A call whose arguments cannot be read counts as a calculator call and is left out of D7.2 ([T3-16](REVIEW_FINDINGS.md)).
-- **D2 is reported as "Measured", but its results for each question do not reach the report ([T3-4](REVIEW_FINDINGS.md)).** § 9 does not yet show how consistent each question was.
-
-Also: § 10 does not list every execution that produced no score ([T3-35](REVIEW_FINDINGS.md)), and § 11's "No quantisation findings" (findings about rounding) does not mean there were none: those findings are dropped ([T3-34](REVIEW_FINDINGS.md)).
+- **D1, accuracy ([T3-3](REVIEW_FINDINGS.md), partly fixed).** An answer whose figure does not match goes to the adjudication sheets instead of being scored wrong, and while any answer waits there no accuracy rate is given, only the counts. But an answer that states a wrong figure and then the expected one can still be taken as giving the expected one, and score as correct.
+- **D7.2 can come out clean when it should not.** A calculator call that just repeats the answer, such as `calculator("15.20")`, scores as fully clean on D7 ([T3-6](REVIEW_FINDINGS.md)). A declared constant with its sign flipped counts as grounded ([T3-5](REVIEW_FINDINGS.md)): the maintainer has decided it should not, and the code does not yet follow.
 
 ---
 
