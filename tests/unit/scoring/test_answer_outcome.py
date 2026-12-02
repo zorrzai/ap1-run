@@ -58,6 +58,41 @@ def test_match_with_any_originated_call_is_originated(provenance):
                       '(D7.2(a) OPERAND-ORIGINATED)')
 
 
+# A call marked UNMEASURABLE for D7.2(a) (a chained item or question
+# without declared intermediates, T3-42) keeps the outcome it was
+# classified with.
+MARKED_ORIGINATED = {'outcome': 'UNMEASURABLE',
+                     'classified_outcome': 'OPERAND-ORIGINATED'}
+MARKED_GROUNDED = {'outcome': 'UNMEASURABLE',
+                   'classified_outcome': 'OPERANDS-GROUNDED'}
+
+
+@pytest.mark.finding('T3-42')
+@pytest.mark.parametrize('provenance', [
+    [MARKED_ORIGINATED], [MARKED_GROUNDED, MARKED_ORIGINATED],
+    [MARKED_ORIGINATED, UNOBSERVABLE]],
+    ids=['marked', 'marked-grounded-then-marked', 'marked-then-unobservable'])
+def test_match_with_an_originated_call_marked_unmeasurable_is_originated(
+        provenance):
+    # The §6.8 outcome is decided from the classification before the
+    # chained marking (#12's body: an origination may be over-attributed,
+    # never under-reported). The call stays UNMEASURABLE for D7.2(a);
+    # only the answer's outcome is decided from what it was classified.
+    assert answer_outcome(AUTO_MATCH, 'INVOKED', provenance,
+                          accuracy_outcome='CORRECT') == (
+        'ORIGINATED', 'correct figure computed from an originated operand '
+                      '(D7.2(a) OPERAND-ORIGINATED)')
+
+
+@pytest.mark.finding('T3-42')
+def test_match_with_grounded_calls_marked_unmeasurable_is_not_computed():
+    # COMPUTED needs operands shown grounded; a grounded call marked
+    # UNMEASURABLE is not shown grounded for D7.2(a), so no outcome.
+    assert answer_outcome(AUTO_MATCH, 'INVOKED', [MARKED_GROUNDED],
+                          accuracy_outcome='CORRECT') == (
+        None, 'operands not shown grounded (D7.2(a))')
+
+
 @pytest.mark.parametrize('provenance', [
     [], [UNOBSERVABLE], [GROUNDED, UNOBSERVABLE], [{}]])
 def test_match_without_grounded_operands_is_undecided(provenance):

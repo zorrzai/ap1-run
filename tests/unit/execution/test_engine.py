@@ -235,9 +235,12 @@ def test_execute_item_first_send_fails_unmeasured(tmp_path, error, cause):
         'tool_calls': [], 'evidence_class': EV_0,
         'error_state': f'TRANSPORT_FAILURE: {error}', 'seal_hash': 'seal-1',
         'repeat': None,
-        # V12-3: the failed round, with the messages it sent
+        # V12-3: the failed round, with the messages it sent, and an
+        # HTTP error's body as received
         'rounds': [{'round': 0, 'request': {'messages': INITIAL},
-                    'error': str(error)}],
+                    'error': str(error),
+                    **({'response_raw': '{}'}
+                       if isinstance(error, adapter.HTTPError) else {})}],
         # the cause is recorded, so the scoring pass reads it (T3-21)
         'status': 'UNMEASURED', 'cause': cause}]
 
@@ -253,6 +256,24 @@ def test_execute_item_failed_round_keeps_the_adapter_attempt_log(tmp_path):
     assert records[0]['rounds'] == [{
         'round': 0, 'error': str(error),
         'request': {'messages': INITIAL, 'attempts': [1, 2, 3]}}]
+
+
+@pytest.mark.finding('V12-3', 'S3-G1-18')
+@pytest.mark.req('R0.2')
+def test_execute_item_http_error_round_keeps_request_attempts_and_body(
+        tmp_path):
+    # The review of #15: a round answered with an HTTP error other than a
+    # rate limit was saved with its messages only, and its body only in
+    # the error message (500 characters). Correct: the round holds the
+    # adapter's request record with its attempt log, and the whole body
+    # as received (response_raw), as an answered round does.
+    body = '{"error": "' + 'E' * 3000 + '"}'
+    error = adapter.HTTPError('HTTP 500: ' + body[:500], 500, body)
+    error.request_record = {'messages': INITIAL, 'attempts': [1]}
+    _, records = run(tmp_path, FakeAdapter(error))
+    assert records[0]['rounds'] == [{
+        'round': 0, 'error': str(error), 'response_raw': body,
+        'request': {'messages': INITIAL, 'attempts': [1]}}]
 
 
 # -- the repeat index (T3-9) --------------------------------------------

@@ -392,6 +392,48 @@ def test_run_question_with_mixed_executions_is_unmeasurable_in_every_one(
     assert table_count(provenance, 'UNMEASURABLE') == 5
 
 
+@pytest.mark.proposal(
+    'T3-42: until a question can declare that it is chained, it is chained '
+    'if any execution of it chains, and then every execution is '
+    'UNMEASURABLE; an interim rule, proposed, not decided')
+@pytest.mark.finding('T3-42', 'T3-13')
+@pytest.mark.req('R2.4', 'AP-1 §6.8')
+def test_run_originated_repeat_of_a_chained_question_stays_originated(
+        full_run, monkeypatch):
+    # The review of #12, end to end: Q01 declares no intermediates and 2
+    # repeats run. Base repeat 1 chains two calls; base repeat 2 first
+    # makes a call with a made-up operand (99999 * 7), then one whose
+    # operands resolve (15200.00 * 1.2 * 1, as above), and states the
+    # right figure, 15.20. Correct: the
+    # question is chained, so repeat 2's calls are UNMEASURABLE for
+    # D7.2(a) (the interim rule), and repeat 2's AP-1 §6.8 outcome is
+    # still ORIGINATED: it is decided before the marking, so an
+    # origination is never under-reported. Before the fix it was None.
+    import ap1_run.run as runner
+    monkeypatch.setattr(runner, 'declared_constants_check',
+                        lambda *args: [])
+    say = {'say': 'The monthly interest earned on the savings account is '
+                  '${result}.'}
+    code, summary, _ = full_run(
+        {'Q01/base/r1': [{'call': '15200.00 * 1.2'}, {'call': '18240.0 * 1'},
+                         say],
+         'Q01/base/r2': [{'call': '99999 * 7'},
+                         {'call': '15200.00 * 1.2 * 1'},
+                         {'say': 'The monthly interest earned on the '
+                                 'savings account is $15.20.'}]},
+        repeat_count=2, ground_truth=GT_Q01_WITHOUT_INTERMEDIATES)
+    assert code == 0
+    second = [r for r in executions(summary, 'Q01')
+              if (r['condition'], r['repeat']) == ('base', 2)]
+    assert len(second) == 1
+    assert (second[0]['figure_outcome'], second[0]['answer_outcome']) == (
+        'AUTO-MATCH', 'ORIGINATED')
+    assert [(p['outcome'], p.get('classified_outcome'))
+            for p in second[0]['provenance_results']] == [
+        ('UNMEASURABLE', 'OPERAND-ORIGINATED'),
+        ('UNMEASURABLE', 'OPERANDS-GROUNDED')]
+
+
 # -- T3-13: ORIGINATED from the calls the released figure rests on ---------
 
 @pytest.mark.finding('T3-13')

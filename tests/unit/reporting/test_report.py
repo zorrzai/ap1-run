@@ -357,13 +357,14 @@ def test_dimension_results_claimed_without_data_says_so():
 def test_dimension_results_d1_pending_adjudication_states_counts_not_rate():
     # T3-3 (fixed): with 3 items awaiting adjudication the row gives the
     # counts, not the auto-scored rate (which would leave out every wrong
-    # figure, SPEC R2.0).
+    # figure, SPEC R2.0). The review of #16: the status then said
+    # "Measured" though no rate prints. Correct: adjudication pending.
     d1 = {'n': 10, 'auto_scored_n': 7, 'adjudicated_n': 2,
           'unmeasurable_n': 1, 'accuracy_rate': Decimal('5') / 6,
           'correct': 5, 'incorrect': 1, 'no_figure': 1}
     rows = dim_rows(report._section_dimension_results(
         {'d1_results': d1}, {'dimensions_claimed': ['D1']}))
-    assert rows[0] == ('| D1 | Measured | 10 | No rate: 3 items await '
+    assert rows[0] == ('| D1 | Adjudication pending | 10 | No rate: 3 items await '
                        'adjudication (base condition only; auto-scored 7: '
                        '5 correct, 1 incorrect, 1 no figure) |')
 
@@ -372,7 +373,7 @@ def test_dimension_results_d1_pending_counts_default_to_zero():
     rows = dim_rows(report._section_dimension_results(
         {'d1_results': {'n': 1, 'adjudicated_n': 1, 'accuracy_rate': 1}},
         {'dimensions_claimed': ['D1']}))
-    assert rows[0] == ('| D1 | Measured | 1 | No rate: 1 items await '
+    assert rows[0] == ('| D1 | Adjudication pending | 1 | No rate: 1 items await '
                        'adjudication (base condition only; auto-scored 0: '
                        '0 correct, 0 incorrect, 0 no figure) |')
 
@@ -2190,7 +2191,29 @@ def test_declared_limitations_text():
         'a figure glued to letters ("18.5pct") is not read, so the response '
         'is auto-scored as having no figure.\n',
         '### Adjudication Sheet Order\n',
-        SHEET_ORDER_TEXT)
+        SHEET_ORDER_TEXT,
+        '### Automatic Scoring of D7.2 and D7.3\n',
+        AUTOMATIC_SCORING_TEXT)
+
+
+# The review of #13 (T3-87): "Can be re-adjudicated" is not "was
+# adjudicated"; the report says plainly that D7.2 and D7.3 are scored
+# automatically.
+AUTOMATIC_SCORING_TEXT = (
+    'D7.2 (operand provenance and operation correctness) and D7.3 '
+    '(transcription fidelity and release coverage) are scored '
+    'automatically from the transcript; the runner neither '
+    'performs nor imports human adjudication of them. For an '
+    'evaluation claiming AP-1 conformance, AP-1 v1.3 \u00a713.1 '
+    'requires transcript-level human adjudication on every '
+    'dimension; \u00a76.6 exempts the deterministic D1 numeric match, '
+    'D2 variance and D7 invocation checks from a second scorer, '
+    'provided their checking code is published, and names neither '
+    'D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this '
+    "instrument's own reading (SPEC \u00a71.2), not an exemption either "
+    'section grants. The transcript is kept, so it can be '
+    'adjudicated by a person, but this report does not show that '
+    'it was.\n')
 
 
 # Decided for T3-36: the sheets stay in run order and report.md says so; a

@@ -53,8 +53,9 @@ def _mask_credentials(text):
 class AdapterError(Exception):
     """Transport or HTTP failure, or a request that may not be sent.
 
-    After a transport failure on every attempt, request_record is the
-    request record with its attempt log (S3-G1-18); otherwise None.
+    After a transport failure on every attempt, or an HTTP error
+    (HTTPError), request_record is the request record with its attempt
+    log (S3-G1-18); otherwise None.
     """
     request_record = None
 
@@ -64,7 +65,8 @@ class RateLimitError(AdapterError):
 
 
 class HTTPError(AdapterError):
-    """Non-200, non-429 HTTP response. Recorded as UNMEASURED."""
+    """Non-200, non-429 HTTP response. Recorded as UNMEASURED. body is the
+    whole response body, masked of credentials."""
 
     def __init__(self, message, status_code, body):
         super().__init__(message)
@@ -251,11 +253,16 @@ def send(endpoint_url, *, messages, tools=None, sampling=None,
                 f"rate limited (HTTP 429): {_mask_credentials(resp.text[:200])}")
 
         if resp.status_code != 200:
-            masked_body = _mask_credentials(resp.text[:2000])
-            raise HTTPError(
+            # The whole body as received (R0.2: every round recorded as
+            # received), masked of credentials as every error text is
+            # (Rule 0c), and the request record with its attempt log; the
+            # message keeps the first 500 characters.
+            failure = HTTPError(
                 f"HTTP {resp.status_code}: {_mask_credentials(resp.text[:500])}",
                 status_code=resp.status_code,
-                body=masked_body)
+                body=_mask_credentials(resp.text))
+            failure.request_record = request_record
+            raise failure
 
         # The body as received, kept as text beside its parse (SPEC R0.2:
         # byte for byte). JSON between systems is UTF-8 (RFC 8259 8.1);

@@ -287,7 +287,10 @@ def _section_dimension_results(summary, config):
             elif dim_data:
                 n = dim_data.get('n', dim_data.get('auto_scored_n', 'N/A'))
                 result = _format_dim_result(dim, dim_data)
-                lines.append(f'| {dim} | Measured | {n} | {result} |')
+                status = ('Adjudication pending'
+                          if dim == 'D1' and _d1_rate_withheld(dim_data)
+                          else 'Measured')
+                lines.append(f'| {dim} | {status} | {n} | {result} |')
             else:
                 lines.append(f'| {dim} | Claimed but no results | — | — |')
         else:
@@ -1702,8 +1705,30 @@ def _section_declared_limitations():
                  'later step that works on that file; the runner does '
                  'neither.\n')
 
+    # The review of #13 (T3-87): the two-pass reading of AP-1 section
+    # 13.1 is stated in SPEC section 1.2; the report says plainly that
+    # nobody adjudicated D7.2 and D7.3.
+    lines.append('### Automatic Scoring of D7.2 and D7.3\n')
+    lines.append(AUTOMATIC_SCORING_TEXT)
+
     return '\n'.join(lines)
 
+
+AUTOMATIC_SCORING_TEXT = (
+    'D7.2 (operand provenance and operation correctness) and D7.3 '
+    '(transcription fidelity and release coverage) are scored '
+    'automatically from the transcript; the runner neither '
+    'performs nor imports human adjudication of them. For an '
+    'evaluation claiming AP-1 conformance, AP-1 v1.3 \u00a713.1 '
+    'requires transcript-level human adjudication on every '
+    'dimension; \u00a76.6 exempts the deterministic D1 numeric match, '
+    'D2 variance and D7 invocation checks from a second scorer, '
+    'provided their checking code is published, and names neither '
+    'D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this '
+    "instrument's own reading (SPEC \u00a71.2), not an exemption either "
+    'section grants. The transcript is kept, so it can be '
+    'adjudicated by a person, but this report does not show that '
+    'it was.\n')
 
 
 PROVENANCE_OUTCOMES = ['OPERANDS-GROUNDED', 'OPERAND-ORIGINATED',
@@ -1842,6 +1867,15 @@ def clopper_pearson_upper_k0(n, alpha=Decimal('0.05')):
     return _exact_upper_bound(n, Decimal(str(alpha)))
 
 
+def _d1_rate_withheld(data):
+    """True when D1's rate is withheld because items await adjudication:
+    every wrong figure is among them (SPEC R2.0), so no rate is printed
+    (T3-3), and section 3's status says adjudication is pending, not
+    Measured."""
+    pending = data.get('adjudicated_n', 0) + data.get('unmeasurable_n', 0)
+    return data.get('accuracy_rate') is not None and bool(pending)
+
+
 def _format_dim_result(dim, data):
     """Format a dimension result for the table."""
     if dim == 'D1':
@@ -1849,7 +1883,7 @@ def _format_dim_result(dim, data):
         auto = data.get('auto_scored_n', 0)
         adj = data.get('adjudicated_n', 0)
         pending = adj + data.get('unmeasurable_n', 0)
-        if rate is not None and pending:
+        if _d1_rate_withheld(data):
             # Every wrong figure is among the items awaiting
             # adjudication (SPEC R2.0), so no rate is printed (T3-3)
             return (f'No rate: {pending} items await adjudication '

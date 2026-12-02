@@ -52,6 +52,7 @@ EXPECTED_PROPOSAL_CASES = (
     'tests/functional/test_step4_g1_invocation.py::test_run_refusal_executed_adjudicated_outside_d71_and_d1[refusal]',
     'tests/functional/test_step4_g1_invocation.py::test_run_refusal_rate_and_non_ascii_digit_reach_the_report[arabic-indic]',
     'tests/functional/test_step4_g1_invocation.py::test_run_refusal_rate_and_non_ascii_digit_reach_the_report[full-width]',
+    'tests/functional/test_step4_g2_provenance.py::test_run_originated_repeat_of_a_chained_question_stays_originated',
     'tests/functional/test_step4_g2_provenance.py::test_run_question_with_mixed_executions_is_unmeasurable_in_every_one',
     'tests/functional/test_step4_g2_provenance.py::test_run_report_states_operands_unobservable_count',
     'tests/functional/test_step4_g2_provenance.py::test_run_unknown_name_in_expression_is_operands_unobservable',
@@ -217,6 +218,7 @@ EXPECTED_PROPOSAL_CASES = (
     'tests/unit/runner/test_d2_pipeline.py::test_one_compared_reply_of_three_is_below_the_floor_of_two',
     'tests/unit/runner/test_d2_pipeline.py::test_question_condition_whose_every_execution_errored_is_unmeasured',
     'tests/unit/runner/test_d2_pipeline.py::test_two_surfaces_declared_differently_each_shown_on_its_own_line',
+    'tests/unit/runner/test_executions.py::test_apply_question_measurability_keeps_an_originated_answer',
     'tests/unit/runner/test_executions.py::test_apply_question_measurability_reassigns_section_6_8_outcome',
     'tests/unit/runner/test_executions.py::test_score_execution_refusal_routed_provisional_out_of_d1[content-filter]',
     'tests/unit/runner/test_executions.py::test_score_execution_refusal_routed_provisional_out_of_d1[refusal]',
@@ -281,7 +283,7 @@ EXPECTED_PROVISIONAL_CASES = {
     'tests/unit/runner/test_summary.py': 4,
     'tests/unit/scoring/provenance/test_classify.py': 2,
     'tests/unit/scoring/provenance/test_trace.py': 4,
-    'tests/unit/scoring/test_operation_correctness.py': 109,
+    'tests/unit/scoring/test_operation_correctness.py': 107,
     'tests/unit/scoring/test_release_coverage.py': 31,
 }
 MIN_STRICT_XFAIL_CASES = 56

@@ -40,6 +40,36 @@ def _mod(a, b):
     return a - b * _floordiv(a, b)
 
 
+def _pow(base, exponent):
+    """base ** exponent as the calculator computes it: 0 ** 0 is 1, as in
+    Python (Decimal raises), and 0 to a negative power is refused (Decimal
+    gives Infinity); T3-40."""
+    if base.is_zero():
+        if exponent.is_zero():
+            return Decimal(1)
+        if exponent < 0:
+            raise ZeroDivisionError('0 to a negative power')
+    return base ** exponent
+
+
+def _sqrt(value):
+    """The square root, as the calculator computes it; a negative value
+    is refused (T3-40)."""
+    if value < 0:
+        raise ValueError(f'math domain error: sqrt({value})')
+    return value.sqrt()
+
+
+def _max(*args):
+    """max of two or more values, or of one list or tuple of them, as the
+    calculator's (Python's) max: the first of equal values (T3-40)."""
+    values = args[0] if len(args) == 1 else args
+    if not isinstance(values, (list, tuple)) or not values or any(
+            not isinstance(v, Decimal) for v in values):
+        raise ValueError('max takes two or more numbers, or one list')
+    return max(values)
+
+
 _ALLOWED_BINOPS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -47,8 +77,8 @@ _ALLOWED_BINOPS = {
     ast.Div: operator.truediv,
     ast.FloorDiv: _floordiv,
     ast.Mod: _mod,
-    ast.Pow: operator.pow,
-    ast.BitXor: operator.pow,  # ^ = exponentiation in math notation
+    ast.Pow: _pow,
+    ast.BitXor: _pow,  # ^ = exponentiation in math notation
 }
 
 _ALLOWED_UNARYOPS = {
@@ -88,7 +118,13 @@ _ALLOWED_FUNCS = {
     # Decimal(10) ** 1 is 10 with exponent 0, which rounds to units.
     'round': lambda v, n=0: v.quantize(Decimal(1).scaleb(-int(n)),
                                        rounding=ROUND_HALF_UP),
+    'sqrt': _sqrt,
+    'max': _max,
 }
+
+# Functions whose arguments may be a list or tuple of numbers, as the
+# calculator accepts (max([4, 9])).
+_SEQUENCE_ARGUMENT_FUNCS = {'max'}
 
 def _eval_decimal(node, source):
     """Recursively evaluate an AST node using Decimal arithmetic.
@@ -133,10 +169,20 @@ def _eval_decimal(node, source):
         fname = node.func.id
         if fname not in _ALLOWED_FUNCS:
             raise ValueError(f'unsupported function: {fname}')
-        args = [_eval_decimal(a, source) for a in node.args]
+        if node.keywords:
+            raise ValueError('keyword arguments not permitted')
+        args = [_eval_sequence(a, source)
+                if fname in _SEQUENCE_ARGUMENT_FUNCS
+                and isinstance(a, (ast.List, ast.Tuple))
+                else _eval_decimal(a, source) for a in node.args]
         return _ALLOWED_FUNCS[fname](*args)
 
     raise ValueError(f'unsupported AST node: {type(node).__name__}')
+
+def _eval_sequence(node, source):
+    """A list or tuple argument (of max), as a tuple of Decimals."""
+    return tuple(_eval_decimal(e, source) for e in node.elts)
+
 
 def evaluate_expression(expression_str):
     """Evaluate a mathematical expression string to a Decimal.
@@ -156,7 +202,8 @@ def evaluate_expression(expression_str):
         expr_clean = expression_str.strip().replace('^', '**')
         tree = ast.parse(expr_clean, mode='eval')
         # Every node evaluates to a Decimal (literals, names, operators
-        # and the two functions all give one), so the result is one.
+        # and the functions all give one; a list or tuple is only ever an
+        # argument of max), so the result is one.
         with localcontext(DECIMAL_CONTEXT):
             return _eval_decimal(tree, expr_clean)
     except (SyntaxError, ValueError, DecimalException, ZeroDivisionError,
