@@ -276,16 +276,16 @@ def test_read_all_bad_utf8_in_a_complete_line_raises(tmp_path):
 
 # -- round_entry and the raw body (SPEC R0.2) -------------------------------
 
-RAW_BYTES = ("R0.2 'unmodified' read as byte for byte: each answered round "
-             "keeps the response body as received, as text (response_raw), "
-             "beside the parsed response every reader uses; the reading and "
-             "the field are this test's proposal, for review")
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 ROUND = {'kind': 'round', 'round': 0, 'request_sent': {'messages': []},
          'response_received': {'x': 15.2}, 'error': None}
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2')
 def test_round_entry_carries_the_raw_body_when_the_record_has_it():

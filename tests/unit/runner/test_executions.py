@@ -1035,9 +1035,8 @@ def test_score_execution_accuracy_declared_half_even_boundary_incorrect(
     assert f.all_accuracy_results[0]['outcome'] == 'INCORRECT'
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5')
 def test_score_execution_transcription_result_carries_rounded_flag(capsys):
@@ -1137,10 +1136,9 @@ def test_record_not_scored_unmeasured_listed_with_cause(error, word):
 
 # -- T3-10: a refusal is routed with a provisional outcome ------------------
 
-@pytest.mark.proposal(
-    'T3-10: a refusal or content-filter stop is adjudicated with a '
-    'provisional section 6.8 outcome and is in no D1 count; a reading of '
-    'section 6.8, proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-10: a refusal or
+# content-filter stop is adjudicated with a provisional section 6.8 outcome and
+# is in no D1 count; a reading of section 6.8
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R4.1', 'AP-1 §6.8')
 @pytest.mark.parametrize('kind, provisional', [
@@ -1184,10 +1182,9 @@ def test_score_execution_without_refusal_adds_no_refusal_fields(fakes):
 
 # -- T3-42 interim: D7.2 measurability per question -------------------------
 
-@pytest.mark.proposal(
-    'T3-42: until a question can declare that it is chained, it is chained '
-    'if any execution of it chains, and then every execution is '
-    'UNMEASURABLE; an interim rule, proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
 @pytest.mark.finding('T3-42')
 @pytest.mark.req('R2.4', 'AP-1 §6.8')
 def test_apply_question_measurability_reassigns_section_6_8_outcome():

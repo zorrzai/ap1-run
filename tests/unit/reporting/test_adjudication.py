@@ -856,9 +856,8 @@ def test_sheet_rubric_is_ap1_section_6_8_in_full():
 
 # -- T3-10: a refusal's sheet shows the refusal ---------------------------
 
-@pytest.mark.proposal(
-    'T3-10: a refusal is adjudicated with a provisional section 6.8 '
-    'outcome; a reading of section 6.8, proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-10: a refusal is adjudicated
+# with a provisional section 6.8 outcome; a reading of section 6.8
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R3.2', 'AP-1 §6.8')
 @pytest.mark.parametrize('kind, signal, provisional', [
@@ -899,10 +898,9 @@ def test_sheets_route_a_refusal():
     assert 'Total items requiring adjudication: 1' in text
 
 
-@pytest.mark.proposal('T3-82: the note for a figure computed from grounded '
-                      'operands with the wrong formula, which AP-1 v1.3 '
-                      '§6.8 has no outcome for, is the author\'s wording, '
-                      'not AP-1\'s text')
+# A reading decided by the maintainer (DEC-9): T3-82: the note for a figure
+# computed from grounded operands with the wrong formula, which AP-1 v1.3 §6.8
+# has no outcome for, is the author's wording, not AP-1's text
 @pytest.mark.finding('T3-82')
 @pytest.mark.req('AP-1 §6.8', 'R3.2')
 def test_sheet_rubric_notes_the_wrong_formula_case():

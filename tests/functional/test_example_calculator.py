@@ -15,11 +15,10 @@ from ap1_run.scoring.provenance.classify import classify_invocations_sequential
 
 # T3-59: whether SPEC R0.4.1's ban on binary floating point covers the
 # reference calculator is a SPEC reading, decided in review.
-EXACT_DECIMAL_READING = (
-    'T3-59: SPEC reading, decided in review: R0.4.1 bans binary floating '
-    'point wherever a value is compared, and the reference calculator\'s '
-    'results are compared at D7.2(a) step 4, so it computes in exact '
-    'decimal')
+# EXACT_DECIMAL_READING, a proposed reading now decided by the maintainer
+# (DEC-9): T3-59: SPEC reading, decided in review: R0.4.1 bans binary floating
+# point wherever a value is compared, and the reference calculator's results
+# are compared at D7.2(a) step 4, so it computes in exact decimal
 
 
 @pytest.mark.parametrize('expression, result', [
@@ -109,7 +108,7 @@ def test_engine_records_a_calculator_refusal_as_its_error(example_modules):
 
 # --- T3-59: exact decimal arithmetic ---
 
-@pytest.mark.proposal(EXACT_DECIMAL_READING)
+# DEC-9: the EXACT_DECIMAL_READING reading, noted above.
 @pytest.mark.finding('T3-59')
 @pytest.mark.req('R0.4.1')
 @pytest.mark.parametrize('expression, result', [
@@ -137,7 +136,7 @@ def test_calculator_computes_in_exact_decimal(example_modules, expression,
     assert calculator_tool.execute_calculator(expression) == result
 
 
-@pytest.mark.proposal(EXACT_DECIMAL_READING)
+# DEC-9: the EXACT_DECIMAL_READING reading, noted above.
 @pytest.mark.finding('T3-59')
 @pytest.mark.req('AP-1 D7.2(a)(iv)', 'R2.4', 'R0.4.1')
 def test_faithful_copy_of_a_calculator_result_grounds_at_step_4(

@@ -420,9 +420,8 @@ def test_run_report_3h_ev0_execution_not_in_rate(capsys):
     assert '0/1 failures' in text, text
 
 
-@pytest.mark.proposal(
-    'T3-11: n counts questions, not executions; no decision covers what n '
-    'counts')
+# A reading decided by the maintainer (DEC-9): T3-11: n counts questions, not
+# executions
 @pytest.mark.finding('T3-11')
 def test_run_report_3h_rate_counts_questions_not_repeats(capsys):
     # Correct (AP-1 v1.3 D7.1, GH-5): three repeats of one question are
@@ -491,10 +490,9 @@ def test_run_report_3h_two_observed_classes_rate_per_class(capsys):
         'one-sided 95% upper bound on the failure rate 95.0%\n') in out
 
 
-@pytest.mark.proposal(
-    'T3-11: a question fails if any repeat did not invoke (no decision '
-    'covers the rule); each failing question is listed with its '
-    'NOT-INVOKED repeats out of its observed repeats')
+# A reading decided by the maintainer (DEC-9): T3-11: a question fails if any
+# repeat did not invoke; each failing question is listed with its NOT-INVOKED
+# repeats out of its observed repeats
 @pytest.mark.finding('T3-11')
 def test_run_report_3h_lists_failing_questions_with_counts(capsys):
     # Q02 NOT-INVOKED in 2 of 3 repeats, Q06 in 1 of 3, Q01 never: 3h
