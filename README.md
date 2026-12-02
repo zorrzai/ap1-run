@@ -127,7 +127,7 @@ Running the test suites requires none of this — they are offline.
 
 **New here?** [`docs/GUIDE.md`](docs/GUIDE.md) walks through the instrument from the
 start: how a run works, a first run with no model, and a run against your own endpoint
-(and the environment variables that set it).
+(and the config settings that point it there).
 
 ```bash
 git clone <this repo>

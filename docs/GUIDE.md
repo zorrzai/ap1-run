@@ -12,7 +12,7 @@ This guide is for someone who has never seen ap1-run. Read it top to bottom and 
 | [6. Limits today](#6-limits-today) | what does not work yet | |
 | [7. What comes next](#7-what-comes-next) | companion guides: your own questions and examples | |
 
-The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing, environment variables and the key; for the rest, use Git Bash or WSL. Parts 2 and 3 were checked on macOS with Python 3.11, offline. Part 4 was checked against a stand-in endpoint on the same machine, not a live model.
+The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing and the key; for the rest, use Git Bash or WSL. Parts 2 and 3 were checked on macOS with Python 3.11, offline. Part 4 was checked against a stand-in endpoint on the same machine, not a live model.
 
 **Codes such as T3-6.** Where the guide says something does not work as it should, it gives the code of the known defect in brackets: T3-6, V12-2, S3-G3-1 and so on. Each code is an entry in the project's register of known defects, [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md), which says what is wrong and where in the code. Each code below links to the register; search the page for the code. Every defect named in this guide is still open, or only partly fixed, on `main`.
 
@@ -143,7 +143,7 @@ Otherwise it is **originated**: the system brought it from somewhere other than 
 | the standard it implements | `reference/AP-1_v1.3_DRAFT_FOR_COMMENT.md` |
 | the code | `src/ap1_run/`; [README § "Layout"](../README.md#layout) maps every file |
 | the design, requirement by requirement | [`docs/SPEC.md`](SPEC.md) |
-| known defects | [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md) (the codes such as T3-46), [`docs/KNOWN_ISSUES.md`](KNOWN_ISSUES.md) |
+| known defects | [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md) (the codes such as T3-6), [`docs/KNOWN_ISSUES.md`](KNOWN_ISSUES.md) |
 | the published runs, and how to reproduce one | `output/run_*/`, [`docs/REPRODUCING.md`](REPRODUCING.md) |
 
 ---
@@ -201,7 +201,7 @@ In the `clean` scenario the stand-in answers every question correctly, using the
 | section | read it for |
 |---|---|
 | 1. Pre-Registration Record | the seal: the fingerprint of every input, and the `seal_hash` |
-| 2. Resolved Configuration | the config exactly as sent, after the environment settings (part 4) were applied. The API key is never recorded |
+| 2. Resolved Configuration | the config exactly as sealed and sent: your config file, with the runner's version fields added. The API key is never recorded |
 | **3. Per-Dimension Results** | **which measures were taken, each with its n and the section that holds its figures. The example configs do not claim D1 (ten questions are below AP-1's minimum for it), so D1 reads "not claimed" here; its counts are still in § 8. Read it with "Before you trust a figure" below** |
 | 4. D7 Figures by Evidence Class | how many executions had each evidence class, then the evidence for each question |
 | D7.3 Transcription Fidelity | whether the figure reported is the one the calculator returned |
