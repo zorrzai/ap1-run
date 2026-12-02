@@ -1,5 +1,11 @@
 ﻿# Example Fixture and Ground-Truth Module
 
+New to ap1-run? Start with [`docs/GUIDE.md`](../docs/GUIDE.md), which explains how a run
+uses these files. To add a question, see
+[`docs/GUIDE_ADD_QUESTION.md`](../docs/GUIDE_ADD_QUESTION.md); copy the whole directory,
+including `calculator_tool.py`, since the runner loads the calculator from the fixture
+directory.
+
 ## Fixture Properties
 
 ### Mode-Independence
