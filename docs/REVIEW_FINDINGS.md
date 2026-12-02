@@ -437,6 +437,9 @@ Grouped by severity, in ID order.
 - After the reorg: `src/ap1_run/scoring/provenance/trace.py:153-168`, `:300-320` (`resolve_operand`)
 - Breaks: AP-1 v1.3 D7.2(a)(i)–(ii) (transformations declared in advance; negation is not among
   `permitted_transformations`); SPEC R2.4 steps 1–2
+- Addressed by: fixed; commits c529a33a, 8547f610; test
+  `tests/functional/test_step4_g2_provenance.py::test_run_negated_constant_is_originated_with_sign_inversion`;
+  note: moves run_e_mini's D7.2(a) figures, listed in `tests/regression/replay_expected.json`
 
 **T3-15 · medium (a test gap) · The suites never check what `seal_hash` covers**
 - What's wrong: the only assertion on `seal_hash` is its length, so a `seal_hash` over the

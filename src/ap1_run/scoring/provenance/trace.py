@@ -222,22 +222,9 @@ def resolve_operand(operand_value, delivered_context, intermediates,
                 'sign_inversion_finding': None,
             }
 
-    # Step 1b -- magnitude match: -12 resolves to declared 12
-    for const_val in constants:
-        if const_val != 0 and operand_value == -const_val:
-            return {
-                'step': 1,
-                'resolution': 'constant_magnitude',
-                'matched_field': None,
-                'matched_intermediate': None,
-                'quantisation_finding': False,
-                'transform_used': None,
-                'sign_inversion_finding': {
-                    'type': 'CONSTANT-SIGN-INVERSION',
-                    'declared_constant': str(const_val),
-                    'operand_value': str(operand_value),
-                },
-            }
+    # A negated constant does not ground (DEC-4, T3-5): -12 is not matched
+    # by a declared 12. It can still ground by any other step, or be
+    # originated with a SIGN-INVERSION finding at step 5.
 
     # Step 2: transformed source
     for tname in permitted_transforms:
