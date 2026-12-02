@@ -187,7 +187,7 @@ It prints `PASS     clean` and `1/1 scenario runs match golden output` (the gold
 |---|---|
 | `report.md` | **the result.** Start here (see below) |
 | `adjudication_sheets.md` | the sheets on which a person scores what the runner cannot: D3–D6, and answers it could not read automatically. For a smoke test, read them; nothing reads them back |
-| `smoke_run.jsonl` | the transcript (part 1, step 3): one record per request (`"kind": "round"`), with the request as sent and the endpoint's reply in full, written as the reply arrives; then one record per execution, with every round again, the calculator calls and their results, the evidence class and the execution's status. Nothing in it is a score |
+| `smoke_run.jsonl` | the transcript (part 1, step 3): one record per request (`"kind": "round"`), with the request as sent and the endpoint's reply in full (for a request that failed, the error), written as the reply arrives; then one record per execution, with every round again, the calculator calls and their results, the evidence class and the execution's status. Nothing in it is a score |
 | `pre_registration.json` | the seal and the configuration it sealed, written before the first request, so the run can be scored again from the transcript (`ap1-run --rescore`, README § "Scoring a transcript again") |
 | `smoke_summary.json` | the result of each execution, for tools to read |
 | `DISCLAIMER.txt` | the statement that this is a smoke test, not an AP-1 result |
