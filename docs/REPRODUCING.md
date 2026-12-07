@@ -177,6 +177,15 @@ restoring the original ground-truth module".
   python tests/regression/run_regression.py replay_run_e_mini replay_run_f_sol
   ```
 
+- **D1 is not claimed.** Since October 2026 the runner refuses a claimed
+  dimension below AP-1's minimum n (T3-12), and ten questions cannot support
+  D1 (40 items, 10 per category), so the example configurations claim D2 and
+  D7 only (`config.demo.json` D7 only). A rerun on the current layout
+  therefore lists D1 in the report's §3 as "not claimed" and in §12 among
+  the dimensions not measured, though §8 still shows D1's scoring
+  proportions. The paper's sentence that the demonstration "reports D1,
+  D2, and selected D7 measurements" holds for the code at
+  `paper-2026-10`, not for a rerun at the current head.
 - **Commands:** `python smoke_test.py` still works; it is now a shim for
   `ap1_run.run`, also available as the `ap1-run` command. The original test
   suites moved to `tests/legacy/` and were later retired, with

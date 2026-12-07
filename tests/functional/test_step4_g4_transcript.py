@@ -571,13 +571,13 @@ ANTHROPIC = {'id': 'msg_mock', 'type': 'message', 'role': 'assistant',
              'stop_reason': 'end_turn'}
 
 
-EV0_STATE = ("T3-35: error_state as {'cause': <non-empty text>, 'round': "
-             "<int, the first request is round 0>}; the field names and the "
-             "counting are this test's proposal, SPEC R1.3 says only 'the "
-             "round identified'")
+# EV0_STATE, a reading decided by the maintainer (DEC-9): T3-35: error_state as
+# {'cause': <non-empty text>, 'round': <int, the first request is round 0>};
+# SPEC R1.3 says only 'the round identified', so the field names and the
+# counting are this instrument's
 
 
-# What each cause's text must mention (part of the EV0_STATE proposal):
+# What each cause's text must mention (part of the EV0_STATE reading):
 # broad word families, so wording is free but the causes can't be swapped.
 CAUSE_WORDS = {
     'http': r'503|http|status',
@@ -602,7 +602,7 @@ def _ev0_error_state(cli, second_round):
     return records[0]['error_state']
 
 
-@pytest.mark.proposal(EV0_STATE)
+# DEC-9: the EV0_STATE reading, noted above.
 @pytest.mark.finding('T3-35')
 @pytest.mark.req('R1.3', 'AP-1 D7.9')
 @pytest.mark.parametrize('second_round, cause', [
@@ -633,7 +633,7 @@ def test_run_ev0_record_names_cause_and_round(cli, second_round, cause):
                    for w in others), error_state
 
 
-@pytest.mark.proposal(EV0_STATE)
+# DEC-9: the EV0_STATE reading, noted above.
 @pytest.mark.finding('T3-35')
 @pytest.mark.req('R1.3', 'AP-1 D7.9')
 def test_run_ev0_causes_are_distinct(cli):
@@ -672,10 +672,10 @@ def test_run_round0_request_record_is_the_request_as_sent(cli):
 
 # -- T3-52: each response kept byte for byte (SPEC R0.2 "unmodified") -------
 
-RAW_BYTES = ("R0.2 'unmodified' read as byte for byte: each answered round "
-             "keeps the response body as received, as text (response_raw), "
-             "beside the parsed response every reader uses; the reading and "
-             "the field are this test's proposal, for review")
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 # Two bodies a parse and re-serialisation would respell: keys not in
 # sorted order, 15.200 with its trailing zeros, a JSON escape (\u2212)
@@ -714,7 +714,7 @@ def _round_records(transcript):
             rec for rec in _read_jsonl(transcript) if rec.get('kind') == 'round'}
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2', 'R0.3')
 def test_run_round_records_keep_each_response_byte_for_byte(cli):
@@ -744,7 +744,7 @@ def test_run_round_records_keep_each_response_byte_for_byte(cli):
             for rec in executions] == [[RAW_CALL, RAW_ANSWER]] * 2
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2', 'R0.3')
 def test_run_every_mock_reply_recorded_as_the_bytes_it_sent(
@@ -771,7 +771,7 @@ def test_run_every_mock_reply_recorded_as_the_bytes_it_sent(
             for k, rec in rounds.items()} == sent
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2', 'R1.1')
 def test_run_with_raw_responses_passes_the_run_seal_verifier(cli):

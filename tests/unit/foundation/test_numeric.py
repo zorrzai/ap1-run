@@ -108,6 +108,7 @@ def test_parse_decimal_error_shows_text_after_stripping():
     assert str(e.value) == "cannot parse as Decimal: '1.2.3' from '$1.2.3'"
 
 
+@pytest.mark.finding('T3-55')
 def test_parse_decimal_unclosed_parenthesis_raises():
     # T3-55: a mutant parsing '(123' as -12 survived the legacy suites.
     with pytest.raises(NumericParseError):
@@ -400,13 +401,13 @@ def test_parse_decimal_grammar_refuses_malformed(text, decimal_sep,
 
 
 # S3-G1-7: what R0.4.2's "digits" are is a SPEC reading, decided in review.
-ASCII_DIGITS_READING = (
-    'S3-G1-7: SPEC reading, decided in review: the digits of the R0.4.2 '
-    'grammar are ASCII 0-9 only, so other scripts\' digits neither parse '
-    'nor extract')
+# ASCII_DIGITS_READING, a proposed reading now decided by the maintainer
+# (DEC-9): S3-G1-7: SPEC reading, decided in review: the digits of the R0.4.2
+# grammar are ASCII 0-9 only, so other scripts' digits neither parse nor
+# extract
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 @pytest.mark.parametrize('text', [
@@ -512,6 +513,7 @@ def test_extract_parenthesised_negative():
         ('-2400.00', False, '$', '($2,400.00)')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_parenthesised_negative_without_symbols():
     # T3-55: a mutant reading '(1,780)' as -178 survived the legacy suites.
     assert tokens('(1,780)') == [('-1780', False, '', '(1,780)')]
@@ -526,6 +528,7 @@ def test_extract_unclosed_parenthesis_gives_positive():
     assert tokens('(123') == [('123', False, '', '123')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_sign_led_negative_without_symbols():
     # T3-55: mutants losing the sign when no symbols are configured survived.
     assert tokens('was -5 and −7 and +3') == [
@@ -537,7 +540,7 @@ def test_extract_percent_with_space():
     assert tokens('rate 3 %') == [('3', True, '', '3 %')]
 
 
-@pytest.mark.finding('S3-G1-5')
+@pytest.mark.finding('S3-G1-5', 'T3-55')
 def test_extract_adjacent_tokens_both_kept():
     # T3-55: a mutant dropping the second token of '5-3' survived the
     # legacy suites. S3-G1-5 (the fix's reading of R0.4.2): a '-'
@@ -625,6 +628,7 @@ def test_extract_overlap_keeps_longest_match():
         ('-5', False, '$', '-$5')]
 
 
+@pytest.mark.finding('T3-55')
 def test_extract_unparseable_match_is_skipped_and_extraction_goes_on():
     # T3-55: a mutant ending extraction at the first unparseable match
     # ('continue' -> 'break') survived the legacy suites. '($5$)' matches
@@ -675,7 +679,7 @@ def test_extract_same_separators_unambiguous_token_passes():
     assert values('1780', decimal_sep='.', grouping_sep='.') == ['1780']
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 def test_extract_non_ascii_digits_are_not_tokens():
@@ -683,7 +687,7 @@ def test_extract_non_ascii_digits_are_not_tokens():
     assert values('\u0663') == []
 
 
-@pytest.mark.proposal(ASCII_DIGITS_READING)
+# DEC-9: the ASCII_DIGITS_READING reading, noted above.
 @pytest.mark.finding('S3-G1-7')
 @pytest.mark.req('R0.4.2')
 def test_arabic_indic_and_full_width_three_neither_parse_nor_extract():

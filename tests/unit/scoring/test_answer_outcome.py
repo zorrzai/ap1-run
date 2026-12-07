@@ -39,10 +39,10 @@ def test_match_resting_on_an_originated_operand_is_originated():
                       '(D7.2(a) OPERAND-ORIGINATED)')
 
 
-@pytest.mark.proposal(
-    'T3-13: ORIGINATED if any calculator call of the execution had an '
-    'originated operand; this instrument\'s reading of AP-1 §6.8 "rests '
-    'on", which may mean only the calls the answer rests on')
+# A reading decided by the maintainer (DEC-9): T3-13: ORIGINATED if any
+# calculator call of the execution had an originated operand; this instrument's
+# reading of AP-1 §6.8 "rests on", which may mean only the calls the answer
+# rests on
 @pytest.mark.parametrize('provenance', [
     [GROUNDED, ORIGINATED_OP], [ORIGINATED_OP, GROUNDED],
     [ORIGINATED_OP, UNOBSERVABLE]],
@@ -128,10 +128,9 @@ def test_originated_does_not_depend_on_d1():
 
 # -- T3-10: refusals get a provisional outcome --------------------------
 
-@pytest.mark.proposal(
-    'T3-10: a content-filter stop is provisionally CLASSIFIER-REFUSED and a '
-    'refusal MODEL-DECLINED; a reading of section 6.8, proposed, not '
-    'decided')
+# A reading decided by the maintainer (DEC-9): T3-10: a content-filter stop is
+# provisionally CLASSIFIER-REFUSED and a refusal MODEL-DECLINED; a reading of
+# section 6.8
 @pytest.mark.finding('T3-10')
 @pytest.mark.parametrize('kind, outcome, cause', [
     ('content_filter', 'CLASSIFIER-REFUSED',
