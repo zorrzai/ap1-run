@@ -35,6 +35,7 @@ its currency symbol: '$15.20, assuming the 1.2% rate' releases $15.20;
 '15.20 a year? No: $182.40' does not.
 """
 
+import json
 import re
 import unicodedata
 from decimal import Decimal
@@ -81,7 +82,8 @@ def identify_figure(response, *, expected_value, delivered_context,
                     lookup_collision, answer_tolerance,
                     decline_markers=None, structured_answer_field=None,
                     extract_tokens_fn=None, currency_symbols=None,
-                    decimal_separator='.', grouping_separator=','):
+                    decimal_separator='.', grouping_separator=',',
+                    response_text=None):
     """Identify the released figure in a response.
 
     Args:
@@ -97,8 +99,14 @@ def identify_figure(response, *, expected_value, delivered_context,
         decimal_separator, grouping_separator: str -- the configured
             separators (R0.1, sealed), passed to extract_tokens_fn as
             decimal_sep and grouping_sep and used for the structured
-            answer. A token they leave ambiguous (AmbiguousLocaleError)
-            routes the item to adjudication (R0.4.2, T3-41).
+            answer when it is a string. A token they leave ambiguous
+            (AmbiguousLocaleError) routes the item to adjudication
+            (R0.4.2, T3-41).
+        response_text: str or None -- the response body as received
+            (response_raw). A structured answer that is a JSON number is
+            read from it as a decimal (R0.4: never through float); a JSON
+            number always writes its decimal point as '.', so the
+            configured separators do not apply to it.
 
     Returns:
         dict with keys:
@@ -153,21 +161,34 @@ def identify_figure(response, *, expected_value, delivered_context,
     # decline check or a lookup collision (step 3: "never auto-scored";
     # T3-75; SPEC lists step 1 first, so the order is a proposal).
     if structured_answer_field is not None:
-        structured_val = _get_structured_answer(response, structured_answer_field)
-        if structured_val is not None:
+        structured_val = _get_structured_answer(
+            _exact_body(response, response_text), structured_answer_field)
+        figure = None
+        if isinstance(structured_val, bool):
+            pass  # true / false is not a number
+        elif isinstance(structured_val, (int, Decimal)):
+            # A JSON number, read from the body as a decimal (T3-41)
+            if Decimal(structured_val).is_finite():
+                figure = Decimal(structured_val)
+        elif isinstance(structured_val, str):
+            # The model's text: read under the configured separators
             try:
                 figure, _, _ = parse_decimal(
-                    str(structured_val), decimal_sep=decimal_separator,
+                    structured_val, decimal_sep=decimal_separator,
                     grouping_sep=grouping_separator)
-                return {
-                    'outcome': AUTO_MATCH,
-                    'released_figure': figure,
-                    'reason': f'structured answer field: {structured_answer_field}',
-                    'extracted_tokens': None,
-                    'matched_indices': [],
-                }
-            except (ValueError, Exception):
-                pass  # Fall through to extraction
+            except Exception:
+                figure = None
+        # Anything else falls through to extraction: a float (a JSON
+        # number without the body text it came from, which cannot be read
+        # exactly; never through str(float)), an object or a list.
+        if figure is not None:
+            return {
+                'outcome': AUTO_MATCH,
+                'released_figure': figure,
+                'reason': f'structured answer field: {structured_answer_field}',
+                'extracted_tokens': None,
+                'matched_indices': [],
+            }
 
     # -- Step 4: Extraction and disambiguation --
     if not content:
@@ -309,6 +330,20 @@ def identify_figure(response, *, expected_value, delivered_context,
         'extracted_tokens': tokens,
         'matched_indices': matched,
     }
+
+
+def _exact_body(response, response_text):
+    """The response with its JSON numbers as Decimals: response_text (the
+    body as received) parsed with parse_float=Decimal, or the response
+    itself where there is no text or it does not parse as an object."""
+    if isinstance(response_text, str):
+        try:
+            parsed = json.loads(response_text, parse_float=Decimal)
+        except ValueError:
+            return response
+        if isinstance(parsed, dict):
+            return parsed
+    return response
 
 
 def _get_structured_answer(response, field_path):

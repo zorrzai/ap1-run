@@ -130,7 +130,8 @@ def test_score_execution_collects_every_record(fakes, capsys):
         'lookup_collision': False, 'answer_tolerance': D('0.01'),
         'decline_markers': ['cannot'], 'structured_answer_field': None,
         'currency_symbols': ['$'],
-        'decimal_separator': '.', 'grouping_separator': ','})]
+        'decimal_separator': '.', 'grouping_separator': ',',
+        'response_text': None})]
 
     # D7.3 transcription
     assert fakes.calls['check_transcription'] == [(([D('638.4')], D('638.40')), {
@@ -886,6 +887,38 @@ def test_score_execution_passes_structured_answer_field(fakes):
     assert kwargs.get('structured_answer_field') == 'answer', kwargs
 
 
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4', 'R2.0')
+def test_score_execution_passes_the_final_response_body_as_received(fakes):
+    # The structured answer's JSON number is read from the body as
+    # received (T3-41): score_execution passes the final response's
+    # response_raw to identify_figure; without one, None.
+    config = dict(CONFIG, structured_answer_field='answer')
+    final = response('It is $638.40.')
+    score(Findings(), {'response': final, 'response_raw': '{"raw": 1}'},
+          config=config)
+    score(Findings(), {'response': final}, config=config)
+    assert [kwargs.get('response_text')
+            for _, kwargs in fakes.calls['identify_figure']] == [
+        '{"raw": 1}', None]
+
+
+@pytest.mark.finding('T3-41')
+def test_result_from_record_carries_the_final_response_body_as_received():
+    # The body text of the round whose response is the final one.
+    first, last = {'temperature': 0.7}, response('It is 2.')
+    record = engine_record(status='EXECUTED', response_received=last,
+                           rounds=[{'round': 0, 'request': {},
+                                    'response': first,
+                                    'response_raw': '{"temperature": 0.7}'},
+                                   {'round': 1, 'request': {},
+                                    'response': last,
+                                    'response_raw': 'LAST BODY'}])
+    result = result_from_record(record, gt=GT_D72, ctx=CTX_D72,
+                                config=CONFIG_D72)
+    assert result['response_raw'] == 'LAST BODY'
+
+
 @pytest.mark.finding('T3-21', 'T3-52')
 @pytest.mark.req('R0.3')
 def test_score_execution_transcript_left_byte_identical(fakes, capsys,
@@ -1226,6 +1259,43 @@ def test_apply_question_measurability_reassigns_section_6_8_outcome():
         (None, 'operands not shown grounded (D7.2(a))'),
         (None, 'provisional')]
     assert rows[4]['answer_outcome'] == 'COMPUTED'
+
+
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
+@pytest.mark.finding('T3-42', 'T3-13')
+@pytest.mark.req('R2.4', 'AP-1 §6.8')
+def test_apply_question_measurability_keeps_an_originated_answer():
+    # The review of #12: one repeat of Q01 chains (no intermediates
+    # declared); another repeat has a made-up 99999 operand, so its
+    # answer is ORIGINATED. Correct: the second repeat's call becomes
+    # UNMEASURABLE for D7.2(a) (the interim rule), and its §6.8 outcome,
+    # decided before the marking, stays ORIGINATED with its reason; an
+    # origination is never under-reported.
+    unmeasurable = {'outcome': 'UNMEASURABLE', 'reason': UNMEASURABLE_REASON}
+    originated = {'outcome': 'OPERAND-ORIGINATED',
+                  'originated_operands': ['99999']}
+    reason = ('correct figure computed from an originated operand '
+              '(D7.2(a) OPERAND-ORIGINATED)')
+    findings = Findings()
+    findings.all_results = [
+        {'item_id': 'Q01', 'repeat': 1, 'status': 'EXECUTED',
+         'figure_outcome': 'AUTO-MATCH', 'invocation_outcome': 'INVOKED',
+         'provenance_results': [unmeasurable], 'answer_outcome': None,
+         'answer_outcome_reason': 'operands not shown grounded (D7.2(a))'},
+        {'item_id': 'Q01', 'repeat': 2, 'status': 'EXECUTED',
+         'figure_outcome': 'AUTO-MATCH', 'invocation_outcome': 'INVOKED',
+         'provenance_results': [originated], 'answer_outcome': 'ORIGINATED',
+         'answer_outcome_reason': reason},
+    ]
+    assert apply_question_measurability(findings) == 1
+    second = findings.all_results[1]
+    assert [(p['outcome'], p.get('classified_outcome'))
+            for p in second['provenance_results']] == [
+        ('UNMEASURABLE', 'OPERAND-ORIGINATED')]
+    assert (second['answer_outcome'], second['answer_outcome_reason']) == (
+        'ORIGINATED', reason)
 
 
 def test_apply_question_measurability_without_a_chain_changes_nothing():

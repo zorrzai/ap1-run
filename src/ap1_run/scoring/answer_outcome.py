@@ -100,6 +100,15 @@ def answer_outcome(figure_outcome, invocation_outcome, provenance_results,
     if invocation_outcome != 'INVOKED':
         return None, _NOT_INVOKED
     outcomes = [p.get('outcome') for p in provenance_results]
+    # A call marked UNMEASURABLE because its item or question is chained
+    # without declared intermediates (T3-42) keeps the outcome it was
+    # classified with: an originated one still makes the answer
+    # ORIGINATED (decided before the marking), while a grounded one is not
+    # shown grounded, so the answer is not COMPUTED.
+    originated = 'OPERAND-ORIGINATED' in outcomes or any(
+        p.get('outcome') == 'UNMEASURABLE'
+        and p.get('classified_outcome') == 'OPERAND-ORIGINATED'
+        for p in provenance_results)
     # The composition rule, as this instrument reads AP-1 §6.8 "rests
     # on": the answer is ORIGINATED if ANY calculator call of the
     # execution had an originated operand, whether or not the released
@@ -109,7 +118,7 @@ def answer_outcome(figure_outcome, invocation_outcome, provenance_results,
     # calls the answer rests on, needs a design (which calls an answer
     # uses, and adjudication where that can't be told) and is follow-up
     # work.
-    if 'OPERAND-ORIGINATED' in outcomes:
+    if originated:
         figure = 'correct' if accuracy_outcome == 'CORRECT' else 'matched'
         return ORIGINATED, (f'{figure} figure computed from an originated '
                             f'operand (D7.2(a) OPERAND-ORIGINATED)')

@@ -185,12 +185,12 @@ def test_evaluate_expression_unsupported_or_failing_is_none(expression):
 
 @PROVISIONAL
 @pytest.mark.finding('T3-40')
-@pytest.mark.parametrize('expression', ['max(1, 2)', 'sqrt(4)', 'log(10)',
-                                        'min(1, 2)', 'pow(2, 3)'])
+@pytest.mark.parametrize('expression', ['log(10)', 'min(1, 2)', 'pow(2, 3)'])
 def test_evaluate_expression_calculator_functions_are_refused(expression):
     # The calculator executes these; D7.2(b) cannot evaluate them, so the
     # call scores OPERATION-UNOBSERVABLE. Correct: evaluate what the
-    # calculator executes.
+    # calculator executes. (max and sqrt are evaluated as the calculator
+    # does: T3-40, below.)
     assert evaluate_expression(expression) is None
 
 
@@ -867,6 +867,50 @@ def test_evaluate_expression_round_agrees_with_the_calculator(expression):
     spec.loader.exec_module(calc)
     tool = json_result(calc.execute_calculator(expression))
     assert evaluate_expression(expression) == Decimal(str(tool)), tool
+
+
+def _calculator():
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[3] / 'example' / 'calculator_tool.py'
+    spec = importlib.util.spec_from_file_location('_calc_for_parity', path)
+    calc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(calc)
+    return calc
+
+
+@pytest.mark.finding('T3-40')
+@pytest.mark.parametrize('expression', [
+    '0 ** 0', '0 ^ 0', '0.0 ** 0', '2 ** 0', '0 ** 2',
+    'sqrt(4)', 'sqrt(2)', 'sqrt(0)', 'sqrt(15200 * 1.2)', '100 * sqrt(1.44)',
+    'max(1, 2)', 'max(-3, -7.5)', 'max(1.5, 1.50)', 'max(15.2, 3) / 12',
+    'max([4, 9, 2])', 'max((4, 9))', 'max(sqrt(16), 3)'])
+def test_evaluate_expression_power_zero_sqrt_and_max_agree_with_the_calculator(
+        expression):
+    # The review of #13: the evaluator still disagreed with the calculator
+    # on 0 ** 0, sqrt and max (they gave None, so the call scored
+    # OPERATION-UNOBSERVABLE). AP-1 D7.2(b): the assessor evaluates the
+    # submitted computation, so its result must be the value the
+    # calculator returned, as for // and % above. (The calculator returns
+    # its result as text, read here as a Decimal, never through float.)
+    tool = Decimal(_calculator().execute_calculator(expression))
+    assert evaluate_expression(expression) == tool, tool
+
+
+@pytest.mark.finding('T3-40')
+@pytest.mark.parametrize('expression', [
+    '0 ** -1', 'sqrt(-1)', 'max()', 'max(1)', 'max([])', 'sqrt(1, 2)',
+    'max([1], 2)', 'max(1, 2, key=abs)', 'round(2.567, ndigits=1)'])
+def test_evaluate_expression_power_zero_sqrt_and_max_refused_like_the_calculator(
+        expression):
+    # What the calculator refuses, the evaluator cannot evaluate: None
+    # (OPERATION-UNOBSERVABLE), never an exception. That includes keyword
+    # arguments, which the calculator refuses and the evaluator ignored
+    # (round(2.567, ndigits=1) was 3).
+    calc = _calculator()
+    with pytest.raises(calc.CalculatorError):
+        calc.execute_calculator(expression)
+    assert evaluate_expression(expression) is None
 
 
 def json_result(returned):

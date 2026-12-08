@@ -215,6 +215,11 @@ def test_mark_unmeasurable_item_marks_scored_invocations():
         'UNMEASURABLE', 'UNMEASURABLE', 'OPERANDS-UNOBSERVABLE']
     assert [r.get('reason') for r in marked] == [
         UNMEASURABLE_REASON, UNMEASURABLE_REASON, None]
+    # Each marked call keeps the outcome it was classified with, so the
+    # AP-1 §6.8 answer outcome is decided before the marking: an
+    # originated call stays an origination there (never under-reported)
+    assert [r.get('classified_outcome') for r in marked] == [
+        'OPERANDS-GROUNDED', 'OPERAND-ORIGINATED', None]
     # the resolutions are kept for the audit; the input is not changed
     assert marked[0]['operand_resolutions'] == \
         results[0]['operand_resolutions']
@@ -633,8 +638,12 @@ def test_mark_unmeasurable_questions_mixed_executions_all_unmeasurable():
             for p in r['provenance_results']] == [
         UNMEASURABLE_REASON, None, UNMEASURABLE_QUESTION_REASON,
         UNMEASURABLE_QUESTION_REASON, None]
-    # the audit keeps what each call resolved to
+    # the audit keeps what each call resolved to, and the outcome it was
+    # classified with before the question's marking
     assert removed['provenance_results'][0]['originated_operands'] == []
+    assert [p.get('classified_outcome') for r in records
+            for p in r['provenance_results']] == [
+        None, None, 'OPERANDS-GROUNDED', 'OPERAND-ORIGINATED', None]
 
 
 @pytest.mark.finding('T3-42')

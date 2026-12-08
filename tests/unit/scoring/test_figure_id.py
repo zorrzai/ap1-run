@@ -5,6 +5,7 @@ Pins today's behaviour, including known defects (marked with
 @pytest.mark.finding).
 """
 
+import json
 from decimal import Decimal
 
 import pytest
@@ -97,10 +98,56 @@ def test_identify_figure_structured_field_is_auto_match():
                  'extracted_tokens': None, 'matched_indices': []}
 
 
-def test_identify_figure_structured_number_is_parsed_through_str():
-    r = identify(response('', answer=15.2), structured_answer_field='answer')
-    assert r['outcome'] == AUTO_MATCH
-    assert r['released_figure'] == D('15.2')
+def body(content, answer_text):
+    """A response body as received, its answer field a JSON number
+    written as answer_text, and the response as JSON parses it (a float)."""
+    text = ('{"choices": [{"message": {"role": "assistant", "content": '
+            + json.dumps(content) + '}}], "answer": ' + answer_text + '}')
+    return json.loads(text), text
+
+
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4', 'R2.0')
+@pytest.mark.parametrize('answer_text, figure', [
+    ('12.345', '12.345'), ('1.5', '1.5'), ('15.20', '15.20'),
+    ('15.200000000000000001', '15.200000000000000001'), ('1520', '1520')],
+    ids=['three-places', 'one-place', 'trailing-zero', 'beyond-float',
+         'integer'])
+def test_identify_figure_structured_number_read_as_a_decimal(answer_text,
+                                                             figure):
+    # The review of #13: under European separators (decimal ',', grouping
+    # '.') the structured answer's JSON number went through str(float):
+    # 12.345 read as 12345, and 1.5 failed to parse. A JSON number always
+    # writes its decimal point as '.', and R0.4 reads numbers as Decimal,
+    # never through float. Correct: the number is read from the body as
+    # received, as a decimal, whatever the configured separators;
+    # 15.200000000000000001 is not the float 15.2.
+    resp, text = body('no figures here', answer_text)
+    r = identify(resp, structured_answer_field='answer', response_text=text,
+                 decimal_separator=',', grouping_separator='.')
+    assert (r['outcome'], r['released_figure']) == (AUTO_MATCH, D(figure))
+    assert str(r['released_figure']) == figure
+
+
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4')
+def test_identify_figure_structured_float_without_body_text_falls_through():
+    # Without the body as received, a JSON number that parsed as a float
+    # cannot be read exactly: it is not taken through str(float); the
+    # figure is read from the reply's text instead (step 4).
+    r = identify(response('It is 15.20.', answer=15.200000000000000001),
+                 structured_answer_field='answer')
+    assert (r['outcome'], r['reason']) == (
+        AUTO_MATCH, "exactly one token matches: '15.20'")
+
+
+def test_identify_figure_structured_string_uses_configured_separators():
+    # A string in the field is the model's text, read under the
+    # configured separators, as before.
+    resp, text = body('', '"12,5"')
+    r = identify(resp, structured_answer_field='answer', response_text=text,
+                 decimal_separator=',', grouping_separator='.')
+    assert r['released_figure'] == D('12.5')
 
 
 @pytest.mark.finding('T3-75')
