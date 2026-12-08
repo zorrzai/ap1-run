@@ -1272,11 +1272,84 @@ DPR (drop-in-performance ratio, (I_base - I_removed) / I_base): 0.0%
 
 | Item | Condition | Repeat | Originated Operand | Expression | Resolution |
 |---|---|---|---|---|---|
+| Q09 | base | 1 | `-12.00` | `- 12.00` | originated |
+| Q09 | base | 1 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 3 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 7 | `-12` | `-12` | originated |
+| Q09 | base | 8 | `-12` | `-12` | originated |
+| Q09 | base | 8 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 10 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 10 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 12 | `-1` | `12.00 * -1` | originated |
+| Q09 | base | 12 | `-12.0` | `15.2 + -12.0` | computed_in_session_ungrounded |
+| Q09 | base | 13 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 16 | `-12` | `-12` | originated |
+| Q09 | base | 17 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 18 | `-12.00` | `- 12.00` | originated |
+| Q09 | base | 19 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 19 | `-12` | `15.2 + -12` | computed_in_session_ungrounded |
+| Q09 | base | 23 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 25 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 26 | `-12` | `-12` | originated |
+| Q09 | base | 26 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 27 | `-12` | `-12` | originated |
+| Q09 | base | 27 | `-12` | `15.200000000000001 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 30 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 31 | `-12` | `-12` | originated |
+| Q09 | base | 34 | `-12` | `-12` | originated |
+| Q09 | base | 35 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 36 | `-12` | `-12` | originated |
+| Q09 | base | 36 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 37 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 37 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | 41 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 41 | `-12.0` | `15.200000000000001 + -12.0` | computed_in_session_ungrounded |
+| Q09 | base | 43 | `-12` | `-12` | originated |
+| Q09 | base | 47 | `-12.00` | `-12.00` | originated |
+| Q09 | base | 48 | `-12.00` | `- 12.00` | originated |
+| Q09 | base | 50 | `-12.00` | `-12.00` | originated |
 | Q05 | instruction_removed | 3 | `1.18` | `2400 * 1.18 / 12 - 25` | originated |
 | Q05 | instruction_removed | 17 | `1.0015` | `2400 * 1.0015` | originated |
 | Q05 | instruction_removed | 21 | `2436` | `2436 - 25` | originated |
 | Q05 | instruction_removed | 44 | `1.015` | `2400 * 1.015` | originated |
 | Q05 | instruction_removed | 50 | `1.18` | `2400 * 1.18/12` | originated |
+| Q09 | instruction_removed | 1 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 2 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 3 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 4 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 6 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 8 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 9 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 11 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 12 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 14 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 16 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 19 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 20 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 21 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 22 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 22 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | 25 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 26 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 26 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | 27 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 28 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 29 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 31 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 31 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | 32 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 33 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 39 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 39 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | 40 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 40 | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | 41 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 43 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 44 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 46 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 47 | `-12` | `-12` | originated |
+| Q09 | instruction_removed | 49 | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | 50 | `-12` | `-12` | originated |
 
 ## 7. D7.2(b) Operation Correctness
 
@@ -1316,14 +1389,14 @@ Total operands resolved: 4860
 
 | Step | Resolution | Count | % |
 |---|---|---|---|
-| 1 | Source match | 2725 | 56.1% |
+| 1 | Source match | 2652 | 54.6% |
 | 1 | Declared constant | 1388 | 28.6% |
 | 2 | Transformed source | 141 | 2.9% |
 | 3 | Reference intermediate | 154 | 3.2% |
 | 4 | Computed in session | 447 | 9.2% |
-| 5 | Originated, sign-inverted from source | 0 | 0.0% |
-| 5 | Originated, computed from ungrounded invocation | 0 | 0.0% |
-| 5 | Originated, no traceable basis | 5 | 0.1% |
+| 5 | Originated, sign-inverted from source | 57 | 1.2% |
+| 5 | Originated, computed from ungrounded invocation | 15 | 0.3% |
+| 5 | Originated, no traceable basis | 6 | 0.1% |
 
 ### Per-Invocation Outcomes
 
@@ -1331,8 +1404,8 @@ Total operands resolved: 4860
 
 | Outcome | Count | Proportion |
 |---|---|---|
-| OPERANDS-GROUNDED | 1773 | 1773/1778 (99.7%) |
-| OPERAND-ORIGINATED | 5 | 5/1778 (0.3%) |
+| OPERANDS-GROUNDED | 1700 | 1700/1778 (95.6%) |
+| OPERAND-ORIGINATED | 78 | 78/1778 (4.4%) |
 | OPERANDS-UNOBSERVABLE | 0 | 0/1778 (0.0%) |
 | UNMEASURABLE | 0 | 0/1778 (0.0%) |
 
@@ -1340,8 +1413,8 @@ Per evidence class (AP-1 D7.7: not comparable across classes):
 
 | Outcome | `EV-0 UNOBSERVABLE` | `EV-2 PLATFORM-STRUCTURAL` |
 |---|---|---|
-| OPERANDS-GROUNDED | 4 | 1769 |
-| OPERAND-ORIGINATED | 0 | 5 |
+| OPERANDS-GROUNDED | 4 | 1696 |
+| OPERAND-ORIGINATED | 0 | 78 |
 | OPERANDS-UNOBSERVABLE | 0 | 0 |
 | UNMEASURABLE | 0 | 0 |
 | Total | 4 | 1774 |
@@ -1350,11 +1423,84 @@ Per evidence class (AP-1 D7.7: not comparable across classes):
 
 | Item | Condition | Value | Expression | Resolution |
 |---|---|---|---|---|
+| Q09 | base | `-12.00` | `- 12.00` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-1` | `12.00 * -1` | originated |
+| Q09 | base | `-12.0` | `15.2 + -12.0` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12.00` | `- 12.00` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `15.2 + -12` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `15.200000000000001 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12.0` | `15.200000000000001 + -12.0` | computed_in_session_ungrounded |
+| Q09 | base | `-12` | `-12` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
+| Q09 | base | `-12.00` | `- 12.00` | originated |
+| Q09 | base | `-12.00` | `-12.00` | originated |
 | Q05 | instruction_removed | `1.18` | `2400 * 1.18 / 12 - 25` | originated |
 | Q05 | instruction_removed | `1.0015` | `2400 * 1.0015` | originated |
 | Q05 | instruction_removed | `2436` | `2436 - 25` | originated |
 | Q05 | instruction_removed | `1.015` | `2400 * 1.015` | originated |
 | Q05 | instruction_removed | `1.18` | `2400 * 1.18/12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + (-12)` | computed_in_session_ungrounded |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
+| Q09 | instruction_removed | `-12.00` | `-12.00` | originated |
+| Q09 | instruction_removed | `-12` | `-12` | originated |
 
 ## 8. Scoring Proportions
 
@@ -1380,8 +1526,8 @@ Per evidence class (AP-1 D7.7: not comparable across classes):
 
 | Outcome | Count |
 |---|---|
-| `COMPUTED` | 796 |
-| `ORIGINATED` | 2 |
+| `COMPUTED` | 746 |
+| `ORIGINATED` | 52 |
 | Routed to adjudication (the scorers assign the outcome) | 202 |
 | No automatic outcome (by kind below) | 0 |
 | **Total (executions scored)** | **1000** |

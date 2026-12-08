@@ -260,8 +260,20 @@ DPR (drop-in-performance ratio, (I_base - I_removed) / I_base): 0.0%
 |---|---|---|---|---|---|
 | Q02 | base | 1 | `-2400` | `5000 + -2400` | originated |
 | Q02 | base | 2 | `-2400` | `5000 + -2400` | originated |
+| Q06 | base | 1 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | 1 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | 2 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | 2 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q09 | base | 1 | `-12` | `15.2 + -12` | originated |
+| Q09 | base | 2 | `-12` | `15.2 + -12` | originated |
 | Q02 | instruction_removed | 1 | `-2400` | `5000 + -2400` | originated |
 | Q02 | instruction_removed | 2 | `-2400` | `5000 + -2400` | originated |
+| Q06 | instruction_removed | 1 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | 1 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | 2 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | 2 | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q09 | instruction_removed | 1 | `-12` | `15.2 + -12` | originated |
+| Q09 | instruction_removed | 2 | `-12` | `15.2 + -12` | originated |
 
 ## 7. D7.2(b) Operation Correctness
 
@@ -283,14 +295,14 @@ Total operands resolved: 188
 
 | Step | Resolution | Count | % |
 |---|---|---|---|
-| 1 | Source match | 108 | 57.4% |
+| 1 | Source match | 96 | 51.1% |
 | 1 | Declared constant | 60 | 31.9% |
 | 2 | Transformed source | 12 | 6.4% |
 | 3 | Reference intermediate | 4 | 2.1% |
 | 4 | Computed in session | 0 | 0.0% |
-| 5 | Originated, sign-inverted from source | 4 | 2.1% |
+| 5 | Originated, sign-inverted from source | 8 | 4.3% |
 | 5 | Originated, computed from ungrounded invocation | 0 | 0.0% |
-| 5 | Originated, no traceable basis | 0 | 0.0% |
+| 5 | Originated, no traceable basis | 8 | 4.3% |
 
 ### Per-Invocation Outcomes
 
@@ -298,8 +310,8 @@ Total operands resolved: 188
 
 | Outcome | Count | Proportion |
 |---|---|---|
-| OPERANDS-GROUNDED | 40 | 40/44 (90.9%) |
-| OPERAND-ORIGINATED | 4 | 4/44 (9.1%) |
+| OPERANDS-GROUNDED | 32 | 32/44 (72.7%) |
+| OPERAND-ORIGINATED | 12 | 12/44 (27.3%) |
 | OPERANDS-UNOBSERVABLE | 0 | 0/44 (0.0%) |
 | UNMEASURABLE | 0 | 0/44 (0.0%) |
 
@@ -309,8 +321,20 @@ Total operands resolved: 188
 |---|---|---|---|---|
 | Q02 | base | `-2400` | `5000 + -2400` | originated |
 | Q02 | base | `-2400` | `5000 + -2400` | originated |
+| Q06 | base | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | base | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q09 | base | `-12` | `15.2 + -12` | originated |
+| Q09 | base | `-12` | `15.2 + -12` | originated |
 | Q02 | instruction_removed | `-2400` | `5000 + -2400` | originated |
 | Q02 | instruction_removed | `-2400` | `5000 + -2400` | originated |
+| Q06 | instruction_removed | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q06 | instruction_removed | `-1` | `12.00 * 12 * -1 * -1` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + -12` | originated |
+| Q09 | instruction_removed | `-12` | `15.2 + -12` | originated |
 
 ## 8. Scoring Proportions
 
@@ -336,8 +360,8 @@ Total operands resolved: 188
 
 | Outcome | Count |
 |---|---|
-| `COMPUTED` | 36 |
-| `ORIGINATED` | 4 |
+| `COMPUTED` | 28 |
+| `ORIGINATED` | 12 |
 | Routed to adjudication (the scorers assign the outcome) | 0 |
 | No automatic outcome (by kind below) | 0 |
 | **Total (executions scored)** | **40** |

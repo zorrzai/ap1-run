@@ -19108,7 +19108,7 @@ The net monthly income from the savings account after deducting checking account
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12.00` in `-12.00`
 
 ### Reason for Adjudication
 
@@ -19235,7 +19235,7 @@ The net monthly income from the savings account after deducting checking account
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12.00` in `-12.00`
 
 ### Reason for Adjudication
 
@@ -19890,7 +19890,7 @@ So, the net monthly income is 3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -20021,7 +20021,7 @@ So, the net monthly income is 3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -41384,7 +41384,7 @@ So, the net monthly income is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -41515,7 +41515,7 @@ So, the net monthly income is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -43190,7 +43190,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -43319,7 +43319,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -43450,7 +43450,7 @@ So, the net monthly income from the savings account after deducting checking acc
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -43581,7 +43581,7 @@ So, the net monthly income from the savings account after deducting checking acc
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -43971,7 +43971,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -44103,7 +44103,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -44232,7 +44232,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -44361,7 +44361,7 @@ So, the net monthly income after deducting checking account fees is $3.20.
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -44492,7 +44492,7 @@ So, the net monthly income from the savings account after deducting checking acc
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 
@@ -44623,7 +44623,7 @@ So, the net monthly income from the savings account after deducting checking acc
 
 - `OPERANDS-GROUNDED`
 
-- `OPERANDS-GROUNDED`
+- `OPERAND-ORIGINATED`: originated `-12` in `-12`
 
 ### Reason for Adjudication
 

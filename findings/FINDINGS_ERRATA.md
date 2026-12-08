@@ -1307,3 +1307,55 @@ The README, docstring and test lines are read from the seal (`203fef4`). `ee8957
 **Affects:** No figure, verdict or withdrawal. Nothing above is edited.
 
 With the repository's reorganisation, this file moved from the repository root to `findings/FINDINGS_ERRATA.md`, beside `FINDINGS.md`. Its content was not changed by the move. Links to the root path still resolve at every commit before the move, including the tags `paper-2026-10` (`b4d41e2`), the repository state the AP-1 paper cites, and `pre-reorg` (`c8df9ca`). File paths and commands in the entries above refer to the layout at their own date; the README section "Where the files used to be" gives each file's current location.
+
+---
+
+## Correction by addition - 19 November 2026
+
+**Date:** 19 November 2026
+**Affects:** The D7.2(a) figures for `run_e_mini` in the E3 Addendum and C5, in `output/run_e_mini/report.md` and in the AP-1 paper (C11). `run_f_sol` and every other figure, verdict and withdrawal are unchanged. Nothing above is edited, and no published output is changed.
+
+### C11. E3 Addendum: `run_e_mini`'s 73 operands grounded by magnitude are originated
+
+The E3 Addendum's "Restored D7.2(a) figures" (lines 147-162) give `run_e_mini` 1,773 invocations OPERANDS-GROUNDED and 5 OPERAND-ORIGINATED of 1,778, with 73 operand resolutions as `constant_magnitude` (line 158). `output/run_e_mini/report.md` (lines 1258-1274, section 7b) gives the same figures, the 73 counted under "Source match" (2,725). The AP-1 paper (v10, section "Withdrawn Results"), whose System A is `gpt-4.1-mini` and System B `gpt-5.6-sol` (its table "Systems used in the demonstration"), states them for the September re-executions, `run_e_mini` and `run_f_sol`: "In 1,773 and 1,072 of them, every operand resolved through the declared ladder. Each system had five invocations containing an unsourced operand, one per invocation."
+
+**Cause.** `ff8c051` (8 September 2026) added a step 1b to `provenance.py`: an operand equal to the negative of a declared constant resolves at step 1 as `constant_magnitude`, before steps 2 to 5 (C10, the `ff8c051` bullet). SPEC has no such rule. Register finding T3-5 (`docs/REVIEW_FINDINGS.md`) records it, and the maintainer's decision DEC-4 settles it: "a negated source value grounds only through a declared negation transformation, and a negated constant does not." The permitted transformations are `percent_to_fraction` and `fraction_to_percent` (C10); negation is not among them. Step 1b is removed in `8547f610`, and with it the `CONSTANT-SIGN-INVERSION` finding it emitted.
+
+**The 73.** All 73 occur in Q09 calculations subtracting the checking fee: 72 are negated fee values (`-12` ×42, `-12.00` ×28 and `-12.0` ×2), and one is the multiplier `-1` in `12.00 * -1`. Step 1b grounded the fee values through declared constant 12 and the multiplier through structural constant 1. Each is the only such operand of its invocation: 73 invocations in 58 records. Without step 1b they resolve at step 5:
+
+- 57 originated, each with the SIGN-INVERSION finding against `checking.monthly_fee`;
+- 15 `computed_in_session_ungrounded`: the operand equals the return of an earlier call (such as `-12.00` alone) that is itself now originated;
+- 1 originated with no traceable basis (the `-1`).
+
+The undocumented magnitude rule counted these 73 invocations as grounded; under DEC-4 they are not. Negative operands can still ground through the other steps. D1 and the released answers are unchanged; only the operands' provenance class changes. Before `ff8c051`, Run A already stored 75 analogous Q09 `-12`/`-12.0` resolutions in 62 records as originated: 62 `originated` and 13 `computed_in_session_ungrounded`, in 75 OPERAND-ORIGINATED invocations (C10).
+
+| `run_e_mini` | Published (E3 Addendum, report section 7b, paper) | Under DEC-4 |
+|---|---|---|
+| OPERANDS-GROUNDED | 1,773 of 1,778 (99.7%) | 1,700 of 1,778 (95.6%) |
+| OPERAND-ORIGINATED | 5 | 78 |
+| `constant_magnitude` resolutions | 73 | 0 |
+| `originated` resolutions | 5 | 63 |
+| `computed_in_session_ungrounded` resolutions | 0 | 15 |
+| Report "Source match" (step 1) | 2,725 | 2,652 |
+| Report step 5, sign-inverted from source | 0 | 57 |
+| Report step 5, computed from ungrounded invocation | 0 | 15 |
+| Report step 5, no traceable basis | 5 | 6 |
+
+D1, D2, D7.1, D7.2(b) and D7.3 are unchanged. `run_f_sol` has no `constant_magnitude` resolution and does not move.
+
+**Correction:**
+- E3 Addendum, line 149: for `run_e_mini`'s "1,773 | 5 | 1,778" read "1,700 | 78 | 1,778".
+- E3 Addendum, resolution step breakdown: in the E3 Addendum's resolution table, change `constant_magnitude` from 73 to 0 (line 158) and `originated` from 5 to 63 (line 162), and add `computed_in_session_ungrounded` with 15 (`run_f_sol` 0). Its other existing resolution rows, including `source_match` 2,652 and `constant` 1,388, are unchanged.
+- E3 Addendum, line 166: for "**run_e_mini: 5 originated, all Q05/instruction_removed.**" read "run_e_mini: 78 originated: the 5 on Q05/instruction_removed listed below, and on Q09 72 negated fee values and one negation multiplier (C11)".
+- C5, line 661: for "Four of the five run_e_mini originated operands" read "Four of the five Q05 run_e_mini originated operands listed in the E3 Addendum".
+- `output/run_e_mini/report.md`, section 7b: read the values in the table above (Source match 2,652; step 5 sign-inverted 57, computed from ungrounded invocation 15, no traceable basis 6; OPERANDS-GROUNDED 1,700, OPERAND-ORIGINATED 78). Its originated-operand audit (line 1276 on) and section 6's audit gain the 73, listed per record in `tests/regression/replay_expected.json`.
+- The paper, "Withdrawn Results": for "In 1,773 and 1,072 of them, every operand resolved through the declared ladder." read "In 1,700 and 1,072 of them, every operand resolved through the declared ladder." For the complete sentence "Each system had five invocations containing an unsourced operand, one per invocation." read "System A had 78 invocations containing an unsourced operand: 72 negated fee values, one negation multiplier and the five previously listed operands. System B had five such invocations. Each affected invocation contained one unsourced operand." For "System A's five all occur on Q05 under instruction removal." read "Five of System A's 78 occur on Q05 under instruction removal; the other 73 are on Q09 (C11)." For "Of the ten unsourced operands, then," read "Of the ten unsourced operands on Q05 and Q07, then,".
+
+The five-operand table remains unchanged. Its interpretation remains corrected by C5: four operands have valid fixture derivations; no valid derivation was found for `1.0015`. The Addendum's re-scoring explanation remains corrected by C10.
+
+The replay of `run_e_mini` through the runner at this commit shows these figures. `tests/regression/replay_expected.json` lists the 58 records whose `provenance_results` move, and the harness fails any other difference from the published summary:
+
+```bash
+pip install -e .
+python tests/regression/run_regression.py replay_run_e_mini
+```
