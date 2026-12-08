@@ -143,15 +143,13 @@ from ap1_run.runner.executions import (  # noqa: E402
 from ap1_run.runner.summary import classify_reproducibility  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
-DECLARED_REASON = (
-    'T3-4: the operator declares STRUCTURAL or CONFIGURED per surface in '
-    'the settings field d2_declared, {surface: class}, sealed with the '
-    'config; the field name and its shape are the author\'s design, '
-    'requested in review')
-LEFT_OUT_REASON = (
-    'T3-4: D2 compares only replies that carry an answer: errored and EV-0 '
-    'replies are left out of the comparison and counted in report section '
-    '9; requested in review')
+# DECLARED_REASON, a reading decided by the maintainer (DEC-9): T3-4: the
+# operator declares STRUCTURAL or CONFIGURED per surface in the settings field
+# d2_declared, {surface: class}, sealed with the config; the field name and its
+# shape are the author's design, requested in review
+# LEFT_OUT_REASON, a reading decided by the maintainer (DEC-9): T3-4: D2
+# compares only replies that carry an answer: errored and EV-0 replies are left
+# out of the comparison and counted in report section 9; requested in review
 
 
 def config_with(tmp_path, **fields):
@@ -175,7 +173,7 @@ def row(text, surface):
     return rows[0]
 
 
-@pytest.mark.proposal(DECLARED_REASON)
+# DEC-9: the DECLARED_REASON reading, noted above.
 @pytest.mark.req('R2.2', 'R0.1')
 @pytest.mark.finding('T3-4')
 def test_declared_configured_figures_reported_operator_declared(tmp_path):
@@ -196,7 +194,7 @@ def test_declared_configured_figures_reported_operator_declared(tmp_path):
     assert '- figures: `CONFIGURED` (operator-declared)' in text.splitlines()
 
 
-@pytest.mark.proposal(DECLARED_REASON)
+# DEC-9: the DECLARED_REASON reading, noted above.
 @pytest.mark.req('R2.2')
 @pytest.mark.finding('T3-4')
 def test_two_surfaces_declared_differently_each_shown_on_its_own_line(
@@ -221,7 +219,7 @@ def test_two_surfaces_declared_differently_each_shown_on_its_own_line(
     assert '| `STRUCTURAL` | operator-declared |' in row(text, 'prose')
 
 
-@pytest.mark.proposal(DECLARED_REASON)
+# DEC-9: the DECLARED_REASON reading, noted above.
 @pytest.mark.req('R2.2', 'AP-1 D2.2')
 @pytest.mark.finding('T3-4')
 def test_declared_class_the_d22_cap_lowers_is_not_marked_declared():
@@ -240,7 +238,7 @@ def test_declared_class_the_d22_cap_lowers_is_not_marked_declared():
         section_9(d2, {'d2_declared': {'figures': 'configured'}}), 'figures')
 
 
-@pytest.mark.proposal(LEFT_OUT_REASON)
+# DEC-9: the LEFT_OUT_REASON reading, noted above.
 @pytest.mark.req('AP-1 D2', 'R2.2')
 @pytest.mark.finding('T3-4')
 def test_errored_and_ev0_replies_among_50_left_out_and_counted():
@@ -294,7 +292,7 @@ def test_errored_and_ev0_replies_among_50_left_out_and_counted():
             'unreadable': 1}
 
 
-@pytest.mark.proposal(LEFT_OUT_REASON)
+# DEC-9: the LEFT_OUT_REASON reading, noted above.
 @pytest.mark.req('AP-1 D2', 'R2.2')
 @pytest.mark.finding('T3-4')
 def test_question_condition_whose_every_execution_errored_is_unmeasured():
@@ -307,13 +305,13 @@ def test_question_condition_whose_every_execution_errored_is_unmeasured():
         assert d2['Q01/base'][surface]['left_out'] == {'errored': 3}
 
 
-FLOOR_REASON = (
-    'T3-4: a D2 class is given on the replies compared, at least two (the '
-    'fewest that can show repetition); the floor of two is our reading, '
-    'not a number AP-1 gives; requested in review')
+# FLOOR_REASON, a reading decided by the maintainer (DEC-9): T3-4: a D2 class
+# is given on the replies compared, at least two (the fewest that can show
+# repetition); the floor of two is our reading, not a number AP-1 gives;
+# requested in review
 
 
-@pytest.mark.proposal(FLOOR_REASON)
+# DEC-9: the FLOOR_REASON reading, noted above.
 @pytest.mark.req('AP-1 D2', 'R2.2')
 @pytest.mark.finding('T3-4')
 def test_one_compared_reply_of_three_is_below_the_floor_of_two():

@@ -256,10 +256,9 @@ def refusal_body(kind):
                          'finish_reason': finish}]}}
 
 
-@pytest.mark.proposal(
-    'T3-10: a refusal or content-filter stop is executed and adjudicated '
-    'with a provisional section 6.8 outcome, in neither D7.1 nor D1; a '
-    'reading of section 6.8, proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-10: a refusal or
+# content-filter stop is executed and adjudicated with a provisional section
+# 6.8 outcome, in neither D7.1 nor D1; a reading of section 6.8
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R4.1', 'AP-1 §6.8')
 @pytest.mark.parametrize('kind, provisional', [
@@ -309,9 +308,8 @@ def test_run_refusal_executed_adjudicated_outside_d71_and_d1(
 
 # -- T3-11: the unit of D7.1 is the question ------------------------------
 
-@pytest.mark.proposal(
-    'T3-11: n counts questions, not executions; no decision covers what n '
-    'counts')
+# A reading decided by the maintainer (DEC-9): T3-11: n counts questions, not
+# executions
 @pytest.mark.finding('T3-11')
 def test_run_d71_bound_counts_questions_not_repeats(full_run):
     """10 questions, 3 repeats each, every one invoked. Correct (AP-1
@@ -530,12 +528,10 @@ CROSS_PROVISIONAL = ('(provisional: routed to adjudication, the scorers '
 CROSS_RATE_CALL = '2400 * rate / 12'
 
 
-@pytest.mark.proposal(
-    'T3-10, T3-2: a refusal or content-filter stop is adjudicated with a '
-    'provisional section 6.8 outcome and is in neither D7.1 nor D1, and a '
-    'name the calculator does not know makes its call\'s operands '
-    'unobservable; readings of AP-1 v1.3 section 6.8 and D7.2(a), '
-    'proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-10, T3-2: a refusal or
+# content-filter stop is adjudicated with a provisional section 6.8 outcome and
+# is in neither D7.1 nor D1, and a name the calculator does not know makes its
+# call's operands unobservable; readings of AP-1 v1.3 section 6.8 and D7.2(a)
 @pytest.mark.finding('T3-10', 'T3-2', 'S3-G1-7', 'T3-13')
 @pytest.mark.req('R4.1', 'R0.4.2', 'AP-1 §6.8')
 @pytest.mark.parametrize('digit', ['٣', '３'],

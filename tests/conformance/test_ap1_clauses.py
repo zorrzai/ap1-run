@@ -874,10 +874,11 @@ def test_spec_section_10_does_not_understate_d72_rows():
 @pytest.mark.req('AP-1 §6.8')
 def test_spec_section_10_declares_the_composition_rule_a_reading():
     # answer_outcome gives ORIGINATED when any calculator call of the
-    # execution had an originated operand (the proposal-marked
+    # execution had an originated operand (the
     # test_match_with_any_originated_call_is_originated cases). That is
-    # this instrument's reading of AP-1 §6.8 "rests on", and SPEC §10's
-    # row must say so rather than claim the clause plainly.
+    # this instrument's reading of AP-1 §6.8 "rests on", decided by the
+    # maintainer (DEC-9), and SPEC §10's row must say so rather than claim
+    # the clause plainly.
     rows = [line for line in SPEC.read_text(encoding='utf-8').splitlines()
             if line.startswith('| §6.8 composition |')]
     assert rows == [

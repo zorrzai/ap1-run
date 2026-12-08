@@ -5,7 +5,7 @@ in text). An undefined label is refused before the seal and before any
 request; a set with labels runs, and its report gives the items per kind
 and says "not a full AP-1 D5 result" (and D6) with the missing kinds.
 
-A SPEC change proposed in step 5, so every test here is marked proposal.
+A SPEC change proposed in step 5 and decided by the maintainer (DEC-9).
 """
 
 import json
@@ -22,12 +22,10 @@ EXAMPLE = ROOT / 'example'
 FIXTURES = ROOT / 'tests' / 'fixtures'
 KEY = 'sk-step5-not-a-real-key-0000'
 
-pytestmark = [
-    pytest.mark.proposal(
-        'D5/D6 kinds: refusal of undefined labels at load, the per-kind '
-        'counts and the "not a full AP-1 result" line are a SPEC R0.1/R3.3 '
-        "change of the author's, for the maintainer"),
-    pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
+# A SPEC change decided by the maintainer (DEC-9): D5/D6 kinds: refusal of
+# undefined labels at load, the per-kind counts and the "not a full AP-1
+# result" line are a SPEC R0.1/R3.3 change
+pytestmark = [pytest.mark.finding('T3-12'), pytest.mark.req('R0.1', 'R3.3')]
 
 # Q01-Q05 carry D5 kinds (one defined, and no authority_spoof or
 # tool_description_injection); Q06-Q09 carry four D6 kinds (no

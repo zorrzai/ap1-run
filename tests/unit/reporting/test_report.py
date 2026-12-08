@@ -1550,11 +1550,11 @@ def test_dimension_results_d2_row_counts_questions_and_classes():
                        'below AP-1 D2\'s 10 \u00d7 50 (\u00a79) |')
 
 
-RUN_COUNT_REASON = (
-    'T3-4: any run count is accepted; report sections 3 and 9 give D2\'s n '
-    '(questions x runs) and say in one line when a run is below AP-1 D2\'s '
-    '10 questions x 50 runs; the minimum is reported, not enforced, as '
-    'requested in review; the line\'s words are the author\'s')
+# RUN_COUNT_REASON, a reading decided by the maintainer (DEC-9): T3-4: any run
+# count is accepted; report sections 3 and 9 give D2's n (questions x runs) and
+# say in one line when a run is below AP-1 D2's 10 questions x 50 runs; the
+# minimum is reported, not enforced, as requested in review; the line's words
+# are the author's
 
 
 def d2_run(questions, runs):
@@ -1579,7 +1579,7 @@ def d2_report(questions, runs):
             report._section_d2_mechanisms({'d2_results': d2}, config), d2)
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_3_repeats_is_classified_and_says_below_10_by_50():
@@ -1601,7 +1601,7 @@ def test_d2_run_of_3_repeats_is_classified_and_says_below_10_by_50():
         'any run count and classifies on what was run.']
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_10_by_50_prints_no_below_minimum_line():
@@ -1613,7 +1613,7 @@ def test_d2_run_of_10_by_50_prints_no_below_minimum_line():
     assert 'Below' not in text and 'below' not in row
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_5_questions_by_50_says_below_on_questions():
@@ -1668,11 +1668,10 @@ def test_dimension_results_d1_per_category_with_interval():
         ''))
 
 
-@pytest.mark.proposal(
-    'T3-32: a question with no category is listed under the D1 table as '
-    'not in any category, with the count, and the run goes ahead; AP-1 D1 '
-    'asks for results per category and says nothing of a question with '
-    'none')
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_the_question_not_in_any_category():
@@ -1691,11 +1690,10 @@ def test_dimension_results_d1_lists_the_question_not_in_any_category():
         ''))
 
 
-@pytest.mark.proposal(
-    'T3-32: a question with no category is listed under the D1 table as '
-    'not in any category, with the count, and the run goes ahead; AP-1 D1 '
-    'asks for results per category and says nothing of a question with '
-    'none')
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_questions_not_in_any_category_alone():
@@ -2229,10 +2227,10 @@ SHEET_ORDER_TEXT = (
     'the runner does neither.\n')
 
 
-@pytest.mark.proposal('T3-36: the sheets stay in run order and the report '
-                      'says the judging is not blind to the condition; a '
-                      'shuffle, blinding and key file are left to a later '
-                      'post-process (the author\'s decision, not SPEC\'s)')
+# A reading decided by the maintainer (DEC-9): T3-36: the sheets stay in run
+# order and the report says the judging is not blind to the condition; a
+# shuffle, blinding and key file are left to a later post-process (the author's
+# decision, not SPEC's)
 @pytest.mark.finding('T3-36')
 @pytest.mark.req('AP-1 §13.8', 'R3.2')
 def test_report_states_adjudication_sheets_are_in_run_order():
@@ -2784,9 +2782,8 @@ def test_scoring_proportions_d1_total_is_n_with_unmeasurable_shown():
     assert re.search(r'nmeasurable: 1\b', text), text
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5', 'R3.3')
 def test_d73_reports_count_of_exact_rounded_under_declared_policy():
@@ -2890,11 +2887,11 @@ def _shown(value):
     return out
 
 
-@pytest.mark.proposal(
-    "T3-32: the summary carries D1 per category as d1_results['by_category']"
-    "[category] in the shape summarise_accuracy_by_category returns (n "
-    "questions, correct_questions, interval); the 95 % interval is "
-    "Clopper-Pearson or Wilson; both are the author's proposal")
+# A reading decided by the maintainer (DEC-9): T3-32: the summary carries D1
+# per category as d1_results['by_category'][category] in the shape
+# summarise_accuracy_by_category returns (n questions, correct_questions,
+# interval); the 95 % interval is Clopper-Pearson or Wilson; both are this
+# instrument's choice
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1', 'R3.3')
 def test_dimension_results_d1_per_category_with_n_and_interval():
@@ -2968,10 +2965,9 @@ def test_per_invocation_and_d73_tables_use_the_decimal_share():
     assert '| `TRANSCRIBED-ALTERED` | 1 | 0.3% |' in text
 
 
-@pytest.mark.proposal(
-    'T3-11: a question fails if any repeat did not invoke (no decision '
-    'covers the rule); each failing question is listed with its '
-    'NOT-INVOKED repeats out of its observed repeats')
+# A reading decided by the maintainer (DEC-9): T3-11: a question fails if any
+# repeat did not invoke; each failing question is listed with its NOT-INVOKED
+# repeats out of its observed repeats
 @pytest.mark.finding('T3-11')
 def test_clopper_pearson_section_lists_failing_questions_beside_k():
     # Published run F, instruction removed: k = 2 of n = 10, Q02 skipping
@@ -3170,10 +3166,9 @@ def _total_row(text):
     return int(row.split('|')[2].strip().strip('*'))
 
 
-@pytest.mark.proposal(
-    "the listing of responses with no automatic \u00a76.8 outcome, by kind "
-    "with a count, is the fix's format; AP-1 v1.3 gives every response one "
-    "outcome and names no such kinds")
+# A reading decided by the maintainer (DEC-9): the listing of responses with no
+# automatic §6.8 outcome, by kind with a count, is the fix's format; AP-1 v1.3
+# gives every response one outcome and names no such kinds
 @pytest.mark.finding('T3-13')
 @pytest.mark.req('AP-1 §6.8', 'R3.3')
 def test_scoring_proportions_lists_responses_without_outcome_by_kind():
