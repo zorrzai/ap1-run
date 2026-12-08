@@ -24,15 +24,13 @@ mode-dependence in a production fixture must be disclosed per R0.4.1.
 
 ### Perturbation Check
 
-All ten derivations pass a three-way perturbation check: every declared
-source field affects the result, no undeclared field affects the result,
-and no derivation returns constants. That check does not run at seal
-time: no ground-truth guard is called by a live run (T3-7 in
-`docs/REVIEW_FINDINGS.md`), and the module that held the three-way
-check, `perturbation.py`, was never called and was removed in the
-reorganisation (it is at `pre-reorg:perturbation.py`). The legacy tests
-run the seal's own `perturbation_check` on this module, which checks the
-declared fields only.
+All ten derivations pass the three ground-truth guards that a run calls
+before it seals: every declared numeric source field affects the result
+(`perturbation_check`), no field outside the declared ones is read
+(`source_fields_check`), and no numeric literal is used that the item
+does not declare (`declared_constants_check`). A run refuses the module,
+before the seal and before any request, if one of them fails, and prints
+`Ground-truth guards (R3.1): PASSED` when all three pass.
 
 ## Phase D Notes (Do Not Change Now)
 
