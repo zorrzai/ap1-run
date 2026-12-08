@@ -703,15 +703,27 @@ def test_main_incomplete_config_returns_1(r, capsys, missing, message):
     assert r.output_dir.is_dir()
 
 
-def test_main_puts_the_fixture_dir_first_on_the_path(r, tmp_path,
-                                                     monkeypatch):
+def test_main_loads_from_the_fixture_dir_and_leaves_it_off_the_path(
+        r, tmp_path, monkeypatch):
+    # The inputs load from the fixture directory, never a module of the
+    # same name elsewhere on the path (the decoy). The review of #14: the
+    # directory then stayed on sys.path. Correct: it is on the path only
+    # while the inputs load, and is gone before the first request (the
+    # calculator runs from its sealed bytes, sys.modules), as in
+    # tools/verify_run_seal.py.
     decoy = tmp_path / 'decoy'
     decoy.mkdir()
     (decoy / 'ground_truth_example.py').write_text(
         'raise ImportError("the decoy was imported")\n')
     monkeypatch.setattr(sys, 'path', [str(decoy)] + sys.path)
+    on_path = []
+    execute = r.execute_item
+    monkeypatch.setattr(run, 'execute_item', lambda item, **kw: (
+        on_path.append(str(r.fixture_dir) in sys.path), execute(item, **kw))[1])
     assert r.main() == 0
-    assert sys.path[0] == str(r.fixture_dir)
+    assert on_path and not any(on_path)
+    assert str(r.fixture_dir) not in sys.path
+    assert sys.path[0] == str(decoy)
 
 
 def test_main_reads_sys_argv_without_argv(r, monkeypatch):

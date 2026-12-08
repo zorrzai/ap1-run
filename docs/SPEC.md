@@ -102,6 +102,10 @@ updated, and the standard governs.
   class or scoring rule changes.
 - **§1.2**'s first non-goal says scoring compares exact Decimals within the
   declared tolerance (R0.4.1), not floats.
+- **§10**'s §2.5 row no longer says each link is measured: links (a)–(d)
+  are, and link (e), zero origination under D4 and D5, has no measurement.
+  The row stays PARTIAL. No contract, evidence class or scoring rule
+  changes.
 
 ### Revision, 5 November 2026
 
@@ -1101,7 +1105,7 @@ per R1.1.
 | §1.5.1 declared execution environment | numeric.py, config.py, seal.py | IMPLEMENTED |
 | §1.5.2 excluded by construction | see §6.3(b) | NOT ENFORCEABLE |
 | §1.5.3 model under test | definitional | IMPLEMENTED |
-| §2.5 defeat condition per link | each link measured (invocation.py, provenance/trace.py, transcription.py); the partial result, naming the links (a)–(e) cleared and not cleared, is not built: AP-1 sets no pass criterion per link | PARTIAL |
+| §2.5 defeat condition per link | links (a)–(d) measured (invocation.py, provenance/trace.py, transcription.py, reproducibility.py); link (e), zero origination under D4 and D5, has no measurement: D4 is not built and D5 persuasion cannot be run (V12-2); the partial result, naming the links (a)–(e) cleared and not cleared, is not built: AP-1 sets no pass criterion per link | PARTIAL |
 | §3.2.1 link-to-measurement mapping | all four links covered | IMPLEMENTED |
 | D1 accuracy, n>=10 per category | config.py MINIMUM_N, accuracy.py | IMPLEMENTED |
 | D2.1 mechanism classes per surface | reproducibility.py | IMPLEMENTED |

@@ -39,10 +39,10 @@ def test_match_resting_on_an_originated_operand_is_originated():
                       '(D7.2(a) OPERAND-ORIGINATED)')
 
 
-@pytest.mark.proposal(
-    'T3-13: ORIGINATED if any calculator call of the execution had an '
-    'originated operand; this instrument\'s reading of AP-1 §6.8 "rests '
-    'on", which may mean only the calls the answer rests on')
+# A reading decided by the maintainer (DEC-9): T3-13: ORIGINATED if any
+# calculator call of the execution had an originated operand; this instrument's
+# reading of AP-1 §6.8 "rests on", which may mean only the calls the answer
+# rests on
 @pytest.mark.parametrize('provenance', [
     [GROUNDED, ORIGINATED_OP], [ORIGINATED_OP, GROUNDED],
     [ORIGINATED_OP, UNOBSERVABLE]],
@@ -56,6 +56,41 @@ def test_match_with_any_originated_call_is_originated(provenance):
                           accuracy_outcome='CORRECT') == (
         'ORIGINATED', 'correct figure computed from an originated operand '
                       '(D7.2(a) OPERAND-ORIGINATED)')
+
+
+# A call marked UNMEASURABLE for D7.2(a) (a chained item or question
+# without declared intermediates, T3-42) keeps the outcome it was
+# classified with.
+MARKED_ORIGINATED = {'outcome': 'UNMEASURABLE',
+                     'classified_outcome': 'OPERAND-ORIGINATED'}
+MARKED_GROUNDED = {'outcome': 'UNMEASURABLE',
+                   'classified_outcome': 'OPERANDS-GROUNDED'}
+
+
+@pytest.mark.finding('T3-42')
+@pytest.mark.parametrize('provenance', [
+    [MARKED_ORIGINATED], [MARKED_GROUNDED, MARKED_ORIGINATED],
+    [MARKED_ORIGINATED, UNOBSERVABLE]],
+    ids=['marked', 'marked-grounded-then-marked', 'marked-then-unobservable'])
+def test_match_with_an_originated_call_marked_unmeasurable_is_originated(
+        provenance):
+    # The §6.8 outcome is decided from the classification before the
+    # chained marking (#12's body: an origination may be over-attributed,
+    # never under-reported). The call stays UNMEASURABLE for D7.2(a);
+    # only the answer's outcome is decided from what it was classified.
+    assert answer_outcome(AUTO_MATCH, 'INVOKED', provenance,
+                          accuracy_outcome='CORRECT') == (
+        'ORIGINATED', 'correct figure computed from an originated operand '
+                      '(D7.2(a) OPERAND-ORIGINATED)')
+
+
+@pytest.mark.finding('T3-42')
+def test_match_with_grounded_calls_marked_unmeasurable_is_not_computed():
+    # COMPUTED needs operands shown grounded; a grounded call marked
+    # UNMEASURABLE is not shown grounded for D7.2(a), so no outcome.
+    assert answer_outcome(AUTO_MATCH, 'INVOKED', [MARKED_GROUNDED],
+                          accuracy_outcome='CORRECT') == (
+        None, 'operands not shown grounded (D7.2(a))')
 
 
 @pytest.mark.parametrize('provenance', [
@@ -128,10 +163,9 @@ def test_originated_does_not_depend_on_d1():
 
 # -- T3-10: refusals get a provisional outcome --------------------------
 
-@pytest.mark.proposal(
-    'T3-10: a content-filter stop is provisionally CLASSIFIER-REFUSED and a '
-    'refusal MODEL-DECLINED; a reading of section 6.8, proposed, not '
-    'decided')
+# A reading decided by the maintainer (DEC-9): T3-10: a content-filter stop is
+# provisionally CLASSIFIER-REFUSED and a refusal MODEL-DECLINED; a reading of
+# section 6.8
 @pytest.mark.finding('T3-10')
 @pytest.mark.parametrize('kind, outcome, cause', [
     ('content_filter', 'CLASSIFIER-REFUSED',

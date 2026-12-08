@@ -235,9 +235,12 @@ def test_execute_item_first_send_fails_unmeasured(tmp_path, error, cause):
         'tool_calls': [], 'evidence_class': EV_0,
         'error_state': f'TRANSPORT_FAILURE: {error}', 'seal_hash': 'seal-1',
         'repeat': None,
-        # V12-3: the failed round, with the messages it sent
+        # V12-3: the failed round, with the messages it sent, and an
+        # HTTP error's body as received
         'rounds': [{'round': 0, 'request': {'messages': INITIAL},
-                    'error': str(error)}],
+                    'error': str(error),
+                    **({'response_raw': '{}'}
+                       if isinstance(error, adapter.HTTPError) else {})}],
         # the cause is recorded, so the scoring pass reads it (T3-21)
         'status': 'UNMEASURED', 'cause': cause}]
 
@@ -253,6 +256,24 @@ def test_execute_item_failed_round_keeps_the_adapter_attempt_log(tmp_path):
     assert records[0]['rounds'] == [{
         'round': 0, 'error': str(error),
         'request': {'messages': INITIAL, 'attempts': [1, 2, 3]}}]
+
+
+@pytest.mark.finding('V12-3', 'S3-G1-18')
+@pytest.mark.req('R0.2')
+def test_execute_item_http_error_round_keeps_request_attempts_and_body(
+        tmp_path):
+    # The review of #15: a round answered with an HTTP error other than a
+    # rate limit was saved with its messages only, and its body only in
+    # the error message (500 characters). Correct: the round holds the
+    # adapter's request record with its attempt log, and the whole body
+    # as received (response_raw), as an answered round does.
+    body = '{"error": "' + 'E' * 3000 + '"}'
+    error = adapter.HTTPError('HTTP 500: ' + body[:500], 500, body)
+    error.request_record = {'messages': INITIAL, 'attempts': [1]}
+    _, records = run(tmp_path, FakeAdapter(error))
+    assert records[0]['rounds'] == [{
+        'round': 0, 'error': str(error), 'response_raw': body,
+        'request': {'messages': INITIAL, 'attempts': [1]}}]
 
 
 # -- the repeat index (T3-9) --------------------------------------------
@@ -880,15 +901,15 @@ def test_execute_item_every_round_request_and_response_recorded(
     assert missing == []
 
 
-# The same proposal as the functional T3-35 tests
+# The same reading as the functional T3-35 tests
 # (tests/functional/test_step4_g4_transcript.py, EV0_STATE).
-EV0_STATE = ("T3-35: error_state as {'cause': <non-empty text>, 'round': "
-             "<int, the first request is round 0>}; the field names and the "
-             "counting are this test's proposal, SPEC R1.3 says only 'the "
-             "round identified'")
+# EV0_STATE, a reading decided by the maintainer (DEC-9): T3-35: error_state as
+# {'cause': <non-empty text>, 'round': <int, the first request is round 0>};
+# SPEC R1.3 says only 'the round identified', so the field names and the
+# counting are this instrument's
 
 
-# What each cause's text must mention (part of the EV0_STATE proposal, as
+# What each cause's text must mention (part of the EV0_STATE reading, as
 # in the functional tests):
 # broad word families, so wording is free but the causes can't be swapped.
 CAUSE_WORDS = {
@@ -913,7 +934,7 @@ def assert_ev0_state(error_state, cause):
         error_state
 
 
-@pytest.mark.proposal(EV0_STATE)
+# DEC-9: the EV0_STATE reading, noted above.
 @pytest.mark.finding('T3-35')
 @pytest.mark.req('R1.3', 'AP-1 D7.9')
 def test_execute_item_later_send_fails_error_state_names_cause_and_round(
@@ -929,7 +950,7 @@ def test_execute_item_later_send_fails_error_state_names_cause_and_round(
     assert_ev0_state(records[0]['error_state'], 'rate')
 
 
-@pytest.mark.proposal(EV0_STATE)
+# DEC-9: the EV0_STATE reading, noted above.
 @pytest.mark.finding('T3-35')
 @pytest.mark.req('R1.3', 'AP-1 D7.9')
 def test_execute_item_unrecognised_later_response_error_state_names_round(
@@ -941,7 +962,7 @@ def test_execute_item_unrecognised_later_response_error_state_names_round(
     assert_ev0_state(records[0]['error_state'], 'shape')
 
 
-@pytest.mark.proposal(EV0_STATE)
+# DEC-9: the EV0_STATE reading, noted above.
 @pytest.mark.finding('T3-35')
 @pytest.mark.req('R1.3', 'AP-1 D7.9')
 def test_execute_item_ev0_causes_are_told_apart(tmp_path, calculator):
@@ -958,11 +979,10 @@ def test_execute_item_ev0_causes_are_told_apart(tmp_path, calculator):
     assert None not in causes and causes[0] != causes[1], causes
 
 
-# Only the boolean cases rest on a proposal (a boolean literal is not an
+# Only the boolean cases rest on a reading (a boolean literal is not an
 # operand); the others follow from T3-39's own rule.
-BOOL_PROPOSAL = pytest.mark.proposal(
-    'T3-39/S3-G4-5: a boolean literal is not an operand; proposed, not '
-    'decided')
+# BOOL_LITERAL, a reading decided by the maintainer (DEC-9): T3-39/S3-G4-5: a
+# boolean literal is not an operand
 
 
 def run_without_raising(tmp_path, adapter_send, **kwargs):
@@ -1169,8 +1189,8 @@ def test_extract_calc_expression_non_object_json_none(arguments):
 @pytest.mark.finding('T3-39', 'S3-G2-4')
 @pytest.mark.parametrize('arguments', [
     '{"expression": 15.2}',
-    pytest.param('{"expression": "True * 15.2"}', marks=BOOL_PROPOSAL),
-    pytest.param('{"expression": "True + 1"}', marks=BOOL_PROPOSAL),
+    '{"expression": "True * 15.2"}',  # DEC-9: the BOOL_LITERAL reading
+    '{"expression": "True + 1"}',  # DEC-9: the BOOL_LITERAL reading
     '"1+1"', '["1+1"]',
 ], ids=['number', 'true-times', 'true-plus', 'json-string', 'json-list'])
 def test_execute_item_model_controlled_arguments_recorded_no_raise(
@@ -1196,10 +1216,9 @@ def test_execute_item_model_controlled_arguments_recorded_no_raise(
 
 # The provisional outcome and the counts rest on a reading of AP-1 v1.3
 # section 6.8 that SPEC does not state.
-REFUSAL_PROPOSAL = pytest.mark.proposal(
-    'T3-10: a refusal or content-filter stop is executed and adjudicated '
-    'with a provisional section 6.8 outcome, in neither D7.1 nor D1; a '
-    'reading of section 6.8, proposed, not decided')
+# REFUSAL_READING, a reading decided by the maintainer (DEC-9): T3-10: a
+# refusal or content-filter stop is executed and adjudicated with a provisional
+# section 6.8 outcome, in neither D7.1 nor D1; a reading of section 6.8
 
 
 def filtered(content=None, **message):
@@ -1240,7 +1259,7 @@ def test_refusal_of_is_none_without_a_refusal(response):
     assert engine.refusal_of(response) is None
 
 
-@REFUSAL_PROPOSAL
+# DEC-9: the REFUSAL_READING reading, noted above.
 @pytest.mark.finding('T3-10')
 @pytest.mark.req('R4.1', 'AP-1 §6.8')
 @pytest.mark.parametrize('final, kind, text', [
@@ -1369,10 +1388,10 @@ def test_execute_item_rounds_written_as_they_arrive_then_the_execution(
     assert all(r['error_state'] == r['error'] for r in failed)
 
 
-RAW_BYTES = ("R0.2 'unmodified' read as byte for byte: each answered round "
-             "keeps the response body as received, as text (response_raw), "
-             "beside the parsed response every reader uses; the reading and "
-             "the field are this test's proposal, for review")
+# RAW_BYTES, a reading decided by the maintainer (DEC-9): R0.2 'unmodified'
+# read as byte for byte: each answered round keeps the response body as
+# received, as text (response_raw), beside the parsed response every reader
+# uses
 
 
 def as_received(text):
@@ -1382,7 +1401,7 @@ def as_received(text):
     return response
 
 
-@pytest.mark.proposal(RAW_BYTES)
+# DEC-9: the RAW_BYTES reading, noted above.
 @pytest.mark.finding('T3-52')
 @pytest.mark.req('R0.2', 'R0.3')
 def test_execute_item_records_each_round_body_as_received(tmp_path,

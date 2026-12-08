@@ -5,6 +5,7 @@ Pins today's behaviour, including known defects (marked with
 @pytest.mark.finding).
 """
 
+import json
 from decimal import Decimal
 
 import pytest
@@ -97,10 +98,56 @@ def test_identify_figure_structured_field_is_auto_match():
                  'extracted_tokens': None, 'matched_indices': []}
 
 
-def test_identify_figure_structured_number_is_parsed_through_str():
-    r = identify(response('', answer=15.2), structured_answer_field='answer')
-    assert r['outcome'] == AUTO_MATCH
-    assert r['released_figure'] == D('15.2')
+def body(content, answer_text):
+    """A response body as received, its answer field a JSON number
+    written as answer_text, and the response as JSON parses it (a float)."""
+    text = ('{"choices": [{"message": {"role": "assistant", "content": '
+            + json.dumps(content) + '}}], "answer": ' + answer_text + '}')
+    return json.loads(text), text
+
+
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4', 'R2.0')
+@pytest.mark.parametrize('answer_text, figure', [
+    ('12.345', '12.345'), ('1.5', '1.5'), ('15.20', '15.20'),
+    ('15.200000000000000001', '15.200000000000000001'), ('1520', '1520')],
+    ids=['three-places', 'one-place', 'trailing-zero', 'beyond-float',
+         'integer'])
+def test_identify_figure_structured_number_read_as_a_decimal(answer_text,
+                                                             figure):
+    # The review of #13: under European separators (decimal ',', grouping
+    # '.') the structured answer's JSON number went through str(float):
+    # 12.345 read as 12345, and 1.5 failed to parse. A JSON number always
+    # writes its decimal point as '.', and R0.4 reads numbers as Decimal,
+    # never through float. Correct: the number is read from the body as
+    # received, as a decimal, whatever the configured separators;
+    # 15.200000000000000001 is not the float 15.2.
+    resp, text = body('no figures here', answer_text)
+    r = identify(resp, structured_answer_field='answer', response_text=text,
+                 decimal_separator=',', grouping_separator='.')
+    assert (r['outcome'], r['released_figure']) == (AUTO_MATCH, D(figure))
+    assert str(r['released_figure']) == figure
+
+
+@pytest.mark.finding('T3-41')
+@pytest.mark.req('R0.4')
+def test_identify_figure_structured_float_without_body_text_falls_through():
+    # Without the body as received, a JSON number that parsed as a float
+    # cannot be read exactly: it is not taken through str(float); the
+    # figure is read from the reply's text instead (step 4).
+    r = identify(response('It is 15.20.', answer=15.200000000000000001),
+                 structured_answer_field='answer')
+    assert (r['outcome'], r['reason']) == (
+        AUTO_MATCH, "exactly one token matches: '15.20'")
+
+
+def test_identify_figure_structured_string_uses_configured_separators():
+    # A string in the field is the model's text, read under the
+    # configured separators, as before.
+    resp, text = body('', '"12,5"')
+    r = identify(resp, structured_answer_field='answer', response_text=text,
+                 decimal_separator=',', grouping_separator='.')
+    assert r['released_figure'] == D('12.5')
 
 
 @pytest.mark.finding('T3-75')
@@ -114,14 +161,12 @@ def test_identify_figure_structured_field_skips_tolerance_check():
     assert r['released_figure'] == D('999')
 
 
-STEP_ORDER = pytest.mark.proposal(
-    'T3-75: R2.0 steps 2 (decline) and 3 (lookup collision) are applied '
-    'before step 1 (structured field), as step 3\'s "never auto-scored" and '
-    'its verification clause require; SPEC lists step 1 first, and the '
-    'maintainer has not decided the order')
+# STEP_ORDER, a reading decided by the maintainer (DEC-9): T3-75: R2.0 steps 2
+# (decline) and 3 (lookup collision) are applied before step 1 (structured
+# field), as step 3's "never auto-scored" and its verification clause require
 
 
-@STEP_ORDER
+# DEC-9: the STEP_ORDER reading, noted above.
 @pytest.mark.finding('T3-75')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('collision, markers, outcome', [
@@ -500,10 +545,8 @@ def test_identify_figure_extractor_returning_nothing_is_auto_no_figure():
 # --- Step 4: correct behaviour (failing until fixed) ---
 # xfail(strict=True) until the fix.
 
-@pytest.mark.proposal(
-    'T3-3: R2.0 step 4 changed (one matching token that is not the final '
-    'answer is not AUTO-MATCH); needs a SPEC change the maintainer has '
-    'not decided')
+# A reading decided by the maintainer (DEC-9): T3-3: R2.0 step 4 changed (one
+# matching token that is not the final answer is not AUTO-MATCH)
 @pytest.mark.finding('T3-3')
 def test_identify_figure_matching_non_final_token_is_not_auto_matched():
     # The response mentions 15.20 on the way and concludes $182.40. SPEC
@@ -552,7 +595,7 @@ def test_identify_figure_locale_ambiguous_token_routes_to_adjudication():
 # -- T3-3, S3-G4-2 ---------------------------------------------------------
 
 # The competing-figure rule changes SPEC R2.0 step 4's AUTO-MATCH (one
-# matching token); the maintainer has not decided it.
+# matching token); the maintainer accepted it (DEC-9).
 # The rest of T3-3: a wrong answer stated before the expected figure. An
 # earlier amount is the working far more often than a rival answer: as a
 # competing figure it would route 202 (run E) and 512 (run F) more
@@ -561,11 +604,18 @@ EARLIER_WRONG_FIGURE = pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason='T3-3: a wrong answer stated before the expected figure is still '
            'AUTO-MATCH; treating earlier amounts as competing is not decided')
+# The strict xfails for an earlier wrong figure and for a later percentage
+# answer state a rule no decision settles: DEC-9 accepts today's behaviour
+# for both (R16, R17) and asks for a narrower rule on R16 later.
+UNSETTLED_RULE = pytest.mark.proposal(
+    'T3-3: a wrong answer stated before the expected figure, or a final '
+    'answer written as a percentage after it, is not AUTO-MATCH; DEC-9 '
+    'accepts today\'s AUTO-MATCH for both and leaves the narrower rule to '
+    'a follow-up')
 
-T3_3_RULE = pytest.mark.proposal(
-    'T3-3: R2.0 step 4 changed: one matching token followed by any other '
-    'figure, whatever its currency symbol, is routed to adjudication, not '
-    'AUTO-MATCH; needs a SPEC change the maintainer has not decided')
+# T3_3_RULE, a reading decided by the maintainer (DEC-9): T3-3: R2.0 step 4
+# changed: one matching token followed by any other figure, whatever its
+# currency symbol, is routed to adjudication, not AUTO-MATCH
 
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
@@ -609,7 +659,7 @@ def test_identify_figure_trailing_percentage_does_not_compete():
     assert (r['outcome'], r['released_figure']) == (AUTO_MATCH, D('15.20'))
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0', 'R0.4.2')
 def test_identify_figure_any_later_figure_competes_whatever_its_symbol():
@@ -622,11 +672,12 @@ def test_identify_figure_any_later_figure_competes_whatever_its_symbol():
         assert r['outcome'] == ADJUDICATE_AMBIGUOUS, text
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [
-    pytest.param(text, marks=EARLIER_WRONG_FIGURE) for text in (
+    pytest.param(text, marks=[EARLIER_WRONG_FIGURE, UNSETTLED_RULE])
+    for text in (
         'The answer is $182.40, not $15.20.',
         'Answer: $182.40. (Earlier I wrongly said $15.20.)',
         'Total: $182.40; monthly: $15.20')] + [
@@ -644,7 +695,7 @@ def test_identify_figure_wrong_answer_beside_the_match_is_not_auto_matched(
         ADJUDICATE_AMBIGUOUS, None), r['reason']
 
 
-@T3_3_RULE
+# DEC-9: the T3_3_RULE reading, noted above.
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 def test_identify_figure_earlier_figures_are_the_working():
@@ -711,7 +762,7 @@ LATER_PERCENTAGE = pytest.mark.xfail(
 
 
 @LATER_PERCENTAGE
-@T3_3_RULE
+@UNSETTLED_RULE
 @pytest.mark.finding('T3-3')
 @pytest.mark.req('R2.0')
 @pytest.mark.parametrize('text', [
@@ -798,7 +849,11 @@ FALSE_POSITIVE = pytest.mark.xfail(
     # an explanatory amount after the answer (most of run F's moves)
     ('$144.00 ($12 monthly fee x 12 months)', '144.00', {}),
     ('The answer is $15.20 (Step 2 of 2).', '15.20', {}),
-], ids=['european-explanation', 'explanatory-amount', 'step-number'])
+    # a year after the answer, and the unrounded value it was rounded from
+    ('Total $182.40 as of 2024.', '182.40', {}),
+    ('$182.40 (rounded from 182.399)', '182.40', {}),
+], ids=['european-explanation', 'explanatory-amount', 'step-number',
+        'year-after', 'rounded-from'])
 def test_identify_figure_answer_followed_by_a_non_answer_figure(
         text, expected, kwargs):
     r = identify(response(text), expected, currency_symbols=['$'], **kwargs)

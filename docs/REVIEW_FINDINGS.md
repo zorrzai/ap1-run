@@ -192,7 +192,7 @@ Grouped by severity, in ID order.
 - Addressed by: partly fixed; commits 35d9625e, 18bb4414, ec88ca0d, 53dde566, edd2fd36, 09b52584,
   7e658b7a; strict xfail
   `tests/unit/scoring/test_figure_id.py::test_identify_figure_answer_followed_by_a_non_answer_figure[european-explanation]`
-  and 11 more marked T3-3
+  and 13 more marked T3-3
 
 **T3-4 · high · D2 is reported "Measured", but the per-surface D2 results never reach the report**
 - What's wrong: `d2_results` is keyed `"Q01/base"` while the report reads `d2['surfaces']`, which is
@@ -297,9 +297,8 @@ Grouped by severity, in ID order.
   `tests/functional/test_step4_g1_invocation.py::test_run_empty_response_unmeasured_outside_d71`;
   note: refusals and content-filter stops are executed, routed to adjudication with a provisional
   MODEL-DECLINED or CLASSIFIER-REFUSED outcome, and left out of D7.1's and D1's auto-scored n; the
-  sheet shows the reply text. That routing is this instrument's reading (its tests are marked
-  `proposal`) until the maintainer confirms or replaces it; an empty or whitespace-only response is
-  UNMEASURED
+  sheet shows the reply text. That routing is this instrument's reading, accepted by maintainer
+  decision DEC-9; an empty or whitespace-only response is UNMEASURED
 
 **T3-11 · high · The D7.1 bound pools 50 repeats of 10 questions as n = 500**
 - What's wrong: the headline `0/500 → 0.597 %` treats repeats as independent items, and states no
@@ -328,7 +327,7 @@ Grouped by severity, in ID order.
 - Addressed by: fixed; commits 09cfed11, 61302ce5, 3927c5ae, d20ed703, 5b9b85fd, 9c58dc74; test
   `tests/functional/test_step5_d5_d6_kinds.py::test_rescore_of_older_run_lists_its_undefined_labels`;
   note: minimum n is enforced at load, per AP-1 version; D5/D6 labels: fixed kinds, defined kinds,
-  refusal (proposal), and report §3 counts D5 and D6 items per kind
+  refusal (accepted by DEC-9), and report §3 counts D5 and D6 items per kind
 
 **T3-13 · high · AP-1 v1.3 §6.8 outcomes are marked IMPLEMENTED, but no code assigns them, and the sheets omit the D7.2(a) result**
 - What's wrong: auto-scored responses get CORRECT / INCORRECT / NO-FIGURE, never an AP-1 §6.8
@@ -346,7 +345,7 @@ Grouped by severity, in ID order.
   `tests/functional/test_step4_g2_provenance.py::test_run_figure_resting_on_grounded_call_is_computed`;
   note: every auto-scored response has an AP-1 v1.3 §6.8 outcome or is listed by the kind with none
   (report §8), COMPUTED requires D1 CORRECT, and SPEC §10's row says so. ORIGINATED whenever any
-  call of the execution is originated is this instrument's reading (marked `proposal`); the narrower
+  call of the execution is originated is this instrument's reading, accepted by DEC-9; the narrower
   rule, only the calls the released figure rests on, is not built
 
 **T3-14 · high · FINDINGS.md finding F7's "0/468 (p_upper < 0.0064)" bounds a count that can never be non-zero, and the related claim in the publisher's comment is false**
@@ -1257,6 +1256,11 @@ Grouped by severity, in ID order.
   `tests/legacy/` at the retirement);
   `tests/legacy/test_findings_mutation.py:78-88` (`test_doc_mutation`), `:136-153`
   (`test_artifact_mutation`)
+- Addressed by: partly fixed; commits 5f2a9ae6, e4ccfb2d; note: `hash_digest.txt` is no longer
+  tracked (5f2a9ae6), and the retirement deleted `verify.py` and `test_findings_mutation.py`
+  (e4ccfb2d); the pytest suite writes under `tmp_path`. What remains: `verify_hashes.py` still
+  writes `hash_digest.txt` into the repository root, untracked and ignored. No test checks that a
+  run leaves the tree unchanged, so no test carries the mark.
 
 **T3-86 · info (low under AP-1 v1.2) · SPEC binds only to the unadopted v1.3 draft, and v1.2/v1.3 conflicts are not stated**
 - What's wrong: minimums conflict (v1.2 D5 5 / D6 1; v1.3 20 / 10), as do D2 count vs mechanism
@@ -1282,6 +1286,15 @@ Grouped by severity, in ID order.
   `report.py` `_section_d73` 22 % and `_section_unmeasured_cells` 26 %; `calculator_tool._eval_node`
   26 %; the skipped Inspect test was counted toward the 406 checks.
 - Where: as listed
+- Addressed by: fixed; commits 48d1b95b, 68099a9d, b84d4b7a, cb0f0aef, da97f930, 6247cc64; note:
+  each surface has its own tests, so no single test carries the mark: `tests/unit/test_run.py`
+  (the runner's `main`, which replaced `smoke_test.py`'s), `tests/inspect/` (`ap1_inspect`; they
+  run only with inspect-ai installed, and CI does not install it),
+  `tests/unit/tools/test_verify_run_seal.py`, `tests/regression/selftest.py` (`verify_hashes.py`),
+  `tests/unit/execution/test_version.py` (`perturbation.py`, dead code, was deleted in 6247cc64),
+  the `_section_d73` and `_section_unmeasured_cells` tests
+  in `tests/unit/reporting/test_report.py`, and `tests/functional/test_example_calculator.py`
+  (`calculator_tool`). The Inspect checks are no longer counted with the others.
 
 **T3-89 · info · The suites assert exception types and substrings, not the named field**
 - What's wrong: the seal guards raise a `SealError` when anything fails and drop the failure
@@ -2145,7 +2158,7 @@ fixes.
 
 Findings not listed here were not in the list the maintainer answered; where SPEC and the code
 disagree on them, DEC-1's default applies. T3-11 (what n counts, on which SPEC is silent) is not
-covered by any decision.
+covered by any of these decisions; its reading was accepted later, by DEC-9.
 
 The Inspect wrapper is unsupported for now; README.md says so under its requirements, from the
 move to `src/ap1_run/` on. That bears on T3-43, T3-44 and S3-G7-3 to S3-G7-5.
@@ -2174,3 +2187,93 @@ approved it on 16 November 2026, in the review of #11:
 
 SPEC's "Revision, November 2026" entry for §12.9 and §12.10 and its version line cite this
 decision. `tests/conformance/test_spec_file_list.py` checks §12.10's file list without counts.
+
+### DEC-9: the readings and SPEC changes of #10–#16 are accepted, some with changes or conditions
+The PRs #10 and #12–#16 listed readings (where AP-1 v1.3 or SPEC is silent or leaves a choice and
+the PR picked one), and #11, #14, #15 and #16 the SPEC changes they proposed; the tests resting on
+them carried the `proposal` mark. The maintainer decided them in review: the readings of #10,
+#12, #14, #15 and #16 stand as stated, with no exceptions; S2 and S3 are accepted with changes,
+and two of #13's readings (S3-G1-7, T3-87) with a condition. #13's four SPEC readings, in the
+review of #13 on 12 November 2026
+([review](https://github.com/zorrzai/ap1-run/pull/13#pullrequestreview-5884632295), 2026-11-13
+01:18 UTC):
+> "**The four SPEC readings:**
+> - Exact-decimal calculator (T3-59): accept.
+> - ASCII-only digits (S3-G1-7): accept the rule, but a reply in Arabic-Indic digits now scores
+>   AUTO-NO-FIGURE, i.e. wrong with no human look. Route it to adjudication.
+> - EV-3 rows as declared exceptions (T3-22): accept.
+> - §13.1 met by two passes (T3-87): accept as a stated reading, the weakest of the four. "Can
+>   be re-adjudicated" is not "was adjudicated"; the report should say plainly that D7.2 and
+>   D7.3 are scored automatically."
+
+The text-extraction condition on S3-G1-7 was addressed in #13 (45f32639, 7e82dfba): at R2.0 step
+4, any non-ASCII decimal digit prevents an automatic outcome and routes the reply to adjudication.
+Structured-answer step 1 is unchanged. The report wording requested on T3-87 remains later work.
+
+The rest in one comment in each PR's thread, all on 16 November 2026 (2026-11-17 04:05 UTC). On
+#10
+([comment](https://github.com/zorrzai/ap1-run/pull/10#issuecomment-6937926965)), "from your
+13 Nov rulings document":
+> "Readings (R31, the source-hash side effect of adding tests): stand as stated, no exceptions.
+> R10 in #14 ends it for later runs."
+
+On #12 ([comment](https://github.com/zorrzai/ap1-run/pull/12#issuecomment-6937927885)):
+> "Readings R1–R8 (T3-13, T3-10, T3-42, T3-11, T3-2, V12-6, T3-16, T3-39): stand as stated, no
+> exceptions. My review finding on R1 (a chained question can turn an originated call
+> unmeasurable) stays open in its own thread."
+
+On #14 ([comment](https://github.com/zorrzai/ap1-run/pull/14#issuecomment-6937928368)):
+> "Readings R9–R13 (T3-50, T3-70, T3-48, T3-30, V12-4): stand as stated, no exceptions. My
+> review finding on R11 (the expected-values digest not binding `intermediates`) stays open in
+> its own thread."
+
+On #15 ([comment](https://github.com/zorrzai/ap1-run/pull/15#issuecomment-6937928720)):
+> "S3, R0.2's "unmodified" read as byte for byte: **yes, with "(the body after HTTP content
+> decoding)" added** to the SPEC sentence. Keeping 15.200 as 15.200 is what "unmodified"
+> plainly means for an instrument that audits numbers. I accept the side effect that a
+> non-UTF-8 200 body is refused and recorded as a failed round. My review finding on non-429
+> error bodies being cut to 500 characters stays open in its own thread.
+> Readings R14–R15 (T3-35, T3-65): stand as stated, no exceptions."
+
+On #16 ([comment](https://github.com/zorrzai/ap1-run/pull/16#issuecomment-6937929114)):
+> "S4, a figure after the match sends the reply to a person (R2.0 step 4): **yes, with the
+> proposed wording** (the new table row, the two sentences on percentages and figures before
+> the match, and the Verification Contract example). […]
+> S5, the refusal and copied-answer checks before the structured answer (R2.0 order): **yes,
+> with the proposed wording, step numbers kept.** […]
+> S6, fixed D5/D6 kind names in R0.1: **yes, as written**, extra D6 kinds included.
+> S7, D2 named "Determinism": **yes**, reader-facing names only; the module and function names
+> stay.
+> Readings R16–R30: stand as stated, no exceptions. Please open follow-ups after the merge for
+> four of them, because they change what a reader of the results would conclude: […]"
+
+R1–R31 and S1–S7 are the numbers of the rulings document of 13 November 2026 that put these
+questions to the maintainer; it is not in this repository. It numbered, PR by PR, the readings
+and SPEC changes the PR descriptions list ("Tests that rest on a proposal" in #10, "Readings to
+confirm" in #12, "Tests that rest on a proposal" in #14, "SPEC readings for review" in #15,
+"Readings for the owners and maintainers to decide in this review" in #16). This register maps
+them to its IDs: R16–R18 T3-3 (R17 also S3-G4-2), R19–R22 T3-4, R23–R24 T3-32, R25 T3-36, R26
+T3-13, R27 T3-10 and T3-13, R28 T3-82, R29 three wording choices, R30 V12-8, R31 no ID; S3
+T3-52, S4 T3-3, S5 T3-75, S6 T3-12's D5/D6 kinds. S1 is DEC-8; S2 (T3-47, the seal timestamp)
+was decided with two changes, made in #14.
+
+The tests that rested on these readings no longer carry `proposal`; a comment at each cites this
+decision and gives the reading. Tests whose expectations these rulings do not establish keep
+`proposal`:
+- one config file per run (T3-79, T3-67), v1.2's minimum n (V12-7) and the layout of report
+  §3h2 (T3-80): #13's description lists them under "Also proposed here (not SPEC readings)",
+  and none was put to the maintainer;
+- strict xfails stating a rule that would replace behaviour the rulings accepted as it is: a
+  percentage-valued expected value (S3-G4-2) and a final answer written as a percentage after the
+  match (T3-3), where R17 accepted that a figure with `%` never auto-matches or competes; a wrong
+  answer stated before the match (T3-3), where R16 accepted today's AUTO-MATCH and asked for a
+  narrower rule later; and adjudication of a figure the extractor cannot read, such as
+  `USD144.00` (T3-3), where R18 accepted that it reads as no figure and asked for a follow-up.
+  None of those follow-ups has settled the replacement rule;
+- OPERANDS-UNOBSERVABLE for exposed arguments with no operand to trace (T3-16), marked in the
+  follow-up to the review of #10 (2121f65c); it is not R7's reading (the share of
+  OPERANDS-UNOBSERVABLE calls) or R5's (an unknown name).
+
+The review findings kept open above are handled on their own: the one on R11 is fixed
+(225e2a89); the one on R1, the one on #15's non-429 error bodies, the follow-ups asked for on
+#16 and the report wording asked for on T3-87 are later work.

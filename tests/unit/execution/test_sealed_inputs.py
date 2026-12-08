@@ -240,6 +240,25 @@ def test_read_inputs_loads_the_calculator_from_the_bytes_read(tmp_path):
     assert calculator_tool.execute_calculator('x') == '7'
 
 
+@pytest.mark.finding('T3-72')
+@pytest.mark.req('R1.1')
+def test_sealed_calculator_runs_without_the_fixture_dir_on_the_path(
+        tmp_path, monkeypatch):
+    # The review of #14: the runner left the fixture directory on sys.path
+    # "for calculator_tool". The engine's tool call imports calculator_tool,
+    # which finds the module loaded from the sealed bytes (sys.modules), so
+    # the path is not needed once the inputs are loaded: with the
+    # directory nowhere on sys.path, the sealed calculator still runs.
+    from ap1_run.execution.engine import _execute_tool
+    root = write_dir(tmp_path / 'fx')
+    monkeypatch.setattr(sys, 'path', [p for p in sys.path
+                                      if p not in (str(root), '')])
+    read_inputs(str(root))
+    assert str(root) not in sys.path
+    assert json.loads(_execute_tool(
+        'calculator', '{"expression": "1 + 1"}')) == {'result': '7'}
+
+
 class _Module:
     def __init__(self, compute):
         self.compute = compute

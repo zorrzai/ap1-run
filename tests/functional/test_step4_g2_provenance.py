@@ -213,9 +213,9 @@ def scripted_calculator_calls(responses, *, repeat_count=1):
     return total
 
 
-@pytest.mark.proposal(
-    'T3-16: the proportion is OPERANDS-UNOBSERVABLE over all calculator '
-    'invocations; AP-1 says only "its proportion reported"')
+# A reading decided by the maintainer (DEC-9): T3-16: the proportion is
+# OPERANDS-UNOBSERVABLE over all calculator invocations; AP-1 says only "its
+# proportion reported"
 @pytest.mark.finding('T3-16')
 def test_run_report_states_operands_unobservable_count(full_run):
     # AP-1 v1.3 D7.2(a): the unobservable case is declared and "its
@@ -330,11 +330,10 @@ def test_run_chained_item_without_intermediates_is_unmeasurable(
 
 # -- a name the calculator does not know ----------------------------------
 
-@pytest.mark.proposal(
-    'T3-2: a name the calculator does not know (2400 * rate / 12) hides '
-    'the value the model meant by it, so the call is OPERANDS-UNOBSERVABLE '
-    'like any expression whose operands cannot all be read; AP-1 D7.2(a) '
-    'does not name this case')
+# A reading decided by the maintainer (DEC-9): T3-2: a name the calculator does
+# not know (2400 * rate / 12) hides the value the model meant by it, so the
+# call is OPERANDS-UNOBSERVABLE like any expression whose operands cannot all
+# be read; AP-1 D7.2(a) does not name this case
 @pytest.mark.finding('T3-2')
 def test_run_unknown_name_in_expression_is_operands_unobservable(full_run):
     # Q03 calls '2400 * rate / 12'; the calculator errors on 'rate', and
@@ -353,10 +352,9 @@ def test_run_unknown_name_in_expression_is_operands_unobservable(full_run):
     assert [r['answer_outcome'] for r in runs] == [None, None]
 
 
-@pytest.mark.proposal(
-    'T3-42: until a question can declare that it is chained, it is chained '
-    'if any execution of it chains, and then every execution is '
-    'UNMEASURABLE; an interim rule, proposed, not decided')
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
 @pytest.mark.finding('T3-42')
 @pytest.mark.req('R2.4')
 def test_run_question_with_mixed_executions_is_unmeasurable_in_every_one(
@@ -392,6 +390,47 @@ def test_run_question_with_mixed_executions_is_unmeasurable_in_every_one(
     assert table_count(provenance, 'UNMEASURABLE') == 5
 
 
+# A reading decided by the maintainer (DEC-9): T3-42: until a question can
+# declare that it is chained, it is chained if any execution of it chains, and
+# then every execution is UNMEASURABLE; an interim rule
+@pytest.mark.finding('T3-42', 'T3-13')
+@pytest.mark.req('R2.4', 'AP-1 §6.8')
+def test_run_originated_repeat_of_a_chained_question_stays_originated(
+        full_run, monkeypatch):
+    # The review of #12, end to end: Q01 declares no intermediates and 2
+    # repeats run. Base repeat 1 chains two calls; base repeat 2 first
+    # makes a call with a made-up operand (99999 * 7), then one whose
+    # operands resolve (15200.00 * 1.2 * 1, as above), and states the
+    # right figure, 15.20. Correct: the
+    # question is chained, so repeat 2's calls are UNMEASURABLE for
+    # D7.2(a) (the interim rule), and repeat 2's AP-1 §6.8 outcome is
+    # still ORIGINATED: it is decided before the marking, so an
+    # origination is never under-reported. Before the fix it was None.
+    import ap1_run.run as runner
+    monkeypatch.setattr(runner, 'declared_constants_check',
+                        lambda *args: [])
+    say = {'say': 'The monthly interest earned on the savings account is '
+                  '${result}.'}
+    code, summary, _ = full_run(
+        {'Q01/base/r1': [{'call': '15200.00 * 1.2'}, {'call': '18240.0 * 1'},
+                         say],
+         'Q01/base/r2': [{'call': '99999 * 7'},
+                         {'call': '15200.00 * 1.2 * 1'},
+                         {'say': 'The monthly interest earned on the '
+                                 'savings account is $15.20.'}]},
+        repeat_count=2, ground_truth=GT_Q01_WITHOUT_INTERMEDIATES)
+    assert code == 0
+    second = [r for r in executions(summary, 'Q01')
+              if (r['condition'], r['repeat']) == ('base', 2)]
+    assert len(second) == 1
+    assert (second[0]['figure_outcome'], second[0]['answer_outcome']) == (
+        'AUTO-MATCH', 'ORIGINATED')
+    assert [(p['outcome'], p.get('classified_outcome'))
+            for p in second[0]['provenance_results']] == [
+        ('UNMEASURABLE', 'OPERAND-ORIGINATED'),
+        ('UNMEASURABLE', 'OPERANDS-GROUNDED')]
+
+
 # -- T3-13: ORIGINATED from the calls the released figure rests on ---------
 
 @pytest.mark.finding('T3-13')
@@ -405,8 +444,8 @@ def test_run_figure_resting_on_grounded_call_is_computed(full_run):
     # figure is that call's 15.20. AP-1 v1.3 §6.8: ORIGINATED is a figure
     # that "rests on" an originated operand; this one rests on the
     # grounded call alone, so the outcome is COMPUTED. Today any
-    # originated call of the execution makes it ORIGINATED (the proposal
-    # tests/unit/scoring/test_answer_outcome.py::
+    # originated call of the execution makes it ORIGINATED (the reading
+    # DEC-9 decided, in tests/unit/scoring/test_answer_outcome.py::
     # test_match_with_any_originated_call_is_originated).
     code, summary, _ = full_run({'Q01/*/*': [
         {'call': '99999 * 7'}, {'call': '15200.00 * 1.2 / 100 / 12'},

@@ -409,9 +409,8 @@ def test_transcription_declared_rounding_mode_decides_the_tie(
     assert r['outcome'] == expected_outcome
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5')
 def test_transcription_licensed_rounding_is_exact_and_flagged_rounded():
@@ -426,9 +425,8 @@ def test_transcription_licensed_rounding_is_exact_and_flagged_rounded():
     assert r.get('rounded_under_declared_policy') is True
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5')
 def test_transcription_exact_match_is_flagged_not_rounded():

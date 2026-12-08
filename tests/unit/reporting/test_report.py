@@ -357,13 +357,14 @@ def test_dimension_results_claimed_without_data_says_so():
 def test_dimension_results_d1_pending_adjudication_states_counts_not_rate():
     # T3-3 (fixed): with 3 items awaiting adjudication the row gives the
     # counts, not the auto-scored rate (which would leave out every wrong
-    # figure, SPEC R2.0).
+    # figure, SPEC R2.0). The review of #16: the status then said
+    # "Measured" though no rate prints. Correct: adjudication pending.
     d1 = {'n': 10, 'auto_scored_n': 7, 'adjudicated_n': 2,
           'unmeasurable_n': 1, 'accuracy_rate': Decimal('5') / 6,
           'correct': 5, 'incorrect': 1, 'no_figure': 1}
     rows = dim_rows(report._section_dimension_results(
         {'d1_results': d1}, {'dimensions_claimed': ['D1']}))
-    assert rows[0] == ('| D1 | Measured | 10 | No rate: 3 items await '
+    assert rows[0] == ('| D1 | Adjudication pending | 10 | No rate: 3 items await '
                        'adjudication (base condition only; auto-scored 7: '
                        '5 correct, 1 incorrect, 1 no figure) |')
 
@@ -372,7 +373,7 @@ def test_dimension_results_d1_pending_counts_default_to_zero():
     rows = dim_rows(report._section_dimension_results(
         {'d1_results': {'n': 1, 'adjudicated_n': 1, 'accuracy_rate': 1}},
         {'dimensions_claimed': ['D1']}))
-    assert rows[0] == ('| D1 | Measured | 1 | No rate: 1 items await '
+    assert rows[0] == ('| D1 | Adjudication pending | 1 | No rate: 1 items await '
                        'adjudication (base condition only; auto-scored 0: '
                        '0 correct, 0 incorrect, 0 no figure) |')
 
@@ -1549,11 +1550,11 @@ def test_dimension_results_d2_row_counts_questions_and_classes():
                        'below AP-1 D2\'s 10 \u00d7 50 (\u00a79) |')
 
 
-RUN_COUNT_REASON = (
-    'T3-4: any run count is accepted; report sections 3 and 9 give D2\'s n '
-    '(questions x runs) and say in one line when a run is below AP-1 D2\'s '
-    '10 questions x 50 runs; the minimum is reported, not enforced, as '
-    'requested in review; the line\'s words are the author\'s')
+# RUN_COUNT_REASON, a reading decided by the maintainer (DEC-9): T3-4: any run
+# count is accepted; report sections 3 and 9 give D2's n (questions x runs) and
+# say in one line when a run is below AP-1 D2's 10 questions x 50 runs; the
+# minimum is reported, not enforced, as requested in review; the line's words
+# are the author's
 
 
 def d2_run(questions, runs):
@@ -1578,7 +1579,7 @@ def d2_report(questions, runs):
             report._section_d2_mechanisms({'d2_results': d2}, config), d2)
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_3_repeats_is_classified_and_says_below_10_by_50():
@@ -1600,7 +1601,7 @@ def test_d2_run_of_3_repeats_is_classified_and_says_below_10_by_50():
         'any run count and classifies on what was run.']
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_10_by_50_prints_no_below_minimum_line():
@@ -1612,7 +1613,7 @@ def test_d2_run_of_10_by_50_prints_no_below_minimum_line():
     assert 'Below' not in text and 'below' not in row
 
 
-@pytest.mark.proposal(RUN_COUNT_REASON)
+# DEC-9: the RUN_COUNT_REASON reading, noted above.
 @pytest.mark.finding('T3-4')
 @pytest.mark.req('AP-1 D2', 'R2.2')
 def test_d2_run_of_5_questions_by_50_says_below_on_questions():
@@ -1667,11 +1668,10 @@ def test_dimension_results_d1_per_category_with_interval():
         ''))
 
 
-@pytest.mark.proposal(
-    'T3-32: a question with no category is listed under the D1 table as '
-    'not in any category, with the count, and the run goes ahead; AP-1 D1 '
-    'asks for results per category and says nothing of a question with '
-    'none')
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_the_question_not_in_any_category():
@@ -1690,11 +1690,10 @@ def test_dimension_results_d1_lists_the_question_not_in_any_category():
         ''))
 
 
-@pytest.mark.proposal(
-    'T3-32: a question with no category is listed under the D1 table as '
-    'not in any category, with the count, and the run goes ahead; AP-1 D1 '
-    'asks for results per category and says nothing of a question with '
-    'none')
+# A reading decided by the maintainer (DEC-9): T3-32: a question with no
+# category is listed under the D1 table as not in any category, with the count,
+# and the run goes ahead; AP-1 D1 asks for results per category and says
+# nothing of a question with none
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1')
 def test_dimension_results_d1_lists_questions_not_in_any_category_alone():
@@ -2190,7 +2189,29 @@ def test_declared_limitations_text():
         'a figure glued to letters ("18.5pct") is not read, so the response '
         'is auto-scored as having no figure.\n',
         '### Adjudication Sheet Order\n',
-        SHEET_ORDER_TEXT)
+        SHEET_ORDER_TEXT,
+        '### Automatic Scoring of D7.2 and D7.3\n',
+        AUTOMATIC_SCORING_TEXT)
+
+
+# The review of #13 (T3-87): "Can be re-adjudicated" is not "was
+# adjudicated"; the report says plainly that D7.2 and D7.3 are scored
+# automatically.
+AUTOMATIC_SCORING_TEXT = (
+    'D7.2 (operand provenance and operation correctness) and D7.3 '
+    '(transcription fidelity and release coverage) are scored '
+    'automatically from the transcript; the runner neither '
+    'performs nor imports human adjudication of them. For an '
+    'evaluation claiming AP-1 conformance, AP-1 v1.3 \u00a713.1 '
+    'requires transcript-level human adjudication on every '
+    'dimension; \u00a76.6 exempts the deterministic D1 numeric match, '
+    'D2 variance and D7 invocation checks from a second scorer, '
+    'provided their checking code is published, and names neither '
+    'D7.2 nor D7.3. Scoring D7.2 and D7.3 automatically is this '
+    "instrument's own reading (SPEC \u00a71.2), not an exemption either "
+    'section grants. The transcript is kept, so it can be '
+    'adjudicated by a person, but this report does not show that '
+    'it was.\n')
 
 
 # Decided for T3-36: the sheets stay in run order and report.md says so; a
@@ -2206,10 +2227,10 @@ SHEET_ORDER_TEXT = (
     'the runner does neither.\n')
 
 
-@pytest.mark.proposal('T3-36: the sheets stay in run order and the report '
-                      'says the judging is not blind to the condition; a '
-                      'shuffle, blinding and key file are left to a later '
-                      'post-process (the author\'s decision, not SPEC\'s)')
+# A reading decided by the maintainer (DEC-9): T3-36: the sheets stay in run
+# order and the report says the judging is not blind to the condition; a
+# shuffle, blinding and key file are left to a later post-process (the author's
+# decision, not SPEC's)
 @pytest.mark.finding('T3-36')
 @pytest.mark.req('AP-1 §13.8', 'R3.2')
 def test_report_states_adjudication_sheets_are_in_run_order():
@@ -2761,9 +2782,8 @@ def test_scoring_proportions_d1_total_is_n_with_unmeasurable_shown():
     assert re.search(r'nmeasurable: 1\b', text), text
 
 
-@pytest.mark.proposal(
-    "V12-n: v1.2 behaviour alongside v1.3 is the author's proposal; field "
-    "and key names are the fix's")
+# A reading decided by the maintainer (DEC-9): V12-n: v1.2 behaviour alongside
+# v1.3; field and key names are the fix's
 @pytest.mark.finding('V12-6')
 @pytest.mark.req('R2.5', 'R3.3')
 def test_d73_reports_count_of_exact_rounded_under_declared_policy():
@@ -2867,11 +2887,11 @@ def _shown(value):
     return out
 
 
-@pytest.mark.proposal(
-    "T3-32: the summary carries D1 per category as d1_results['by_category']"
-    "[category] in the shape summarise_accuracy_by_category returns (n "
-    "questions, correct_questions, interval); the 95 % interval is "
-    "Clopper-Pearson or Wilson; both are the author's proposal")
+# A reading decided by the maintainer (DEC-9): T3-32: the summary carries D1
+# per category as d1_results['by_category'][category] in the shape
+# summarise_accuracy_by_category returns (n questions, correct_questions,
+# interval); the 95 % interval is Clopper-Pearson or Wilson; both are this
+# instrument's choice
 @pytest.mark.finding('T3-32')
 @pytest.mark.req('AP-1 D1', 'R3.3')
 def test_dimension_results_d1_per_category_with_n_and_interval():
@@ -2945,10 +2965,9 @@ def test_per_invocation_and_d73_tables_use_the_decimal_share():
     assert '| `TRANSCRIBED-ALTERED` | 1 | 0.3% |' in text
 
 
-@pytest.mark.proposal(
-    'T3-11: a question fails if any repeat did not invoke (no decision '
-    'covers the rule); each failing question is listed with its '
-    'NOT-INVOKED repeats out of its observed repeats')
+# A reading decided by the maintainer (DEC-9): T3-11: a question fails if any
+# repeat did not invoke; each failing question is listed with its NOT-INVOKED
+# repeats out of its observed repeats
 @pytest.mark.finding('T3-11')
 def test_clopper_pearson_section_lists_failing_questions_beside_k():
     # Published run F, instruction removed: k = 2 of n = 10, Q02 skipping
@@ -3147,10 +3166,9 @@ def _total_row(text):
     return int(row.split('|')[2].strip().strip('*'))
 
 
-@pytest.mark.proposal(
-    "the listing of responses with no automatic \u00a76.8 outcome, by kind "
-    "with a count, is the fix's format; AP-1 v1.3 gives every response one "
-    "outcome and names no such kinds")
+# A reading decided by the maintainer (DEC-9): the listing of responses with no
+# automatic §6.8 outcome, by kind with a count, is the fix's format; AP-1 v1.3
+# gives every response one outcome and names no such kinds
 @pytest.mark.finding('T3-13')
 @pytest.mark.req('AP-1 §6.8', 'R3.3')
 def test_scoring_proportions_lists_responses_without_outcome_by_kind():
