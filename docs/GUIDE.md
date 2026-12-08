@@ -215,7 +215,7 @@ In the `clean` scenario the stand-in answers every question correctly, using the
 
 These known defects can make figures in the report look better than they are. Each is recorded, with its test, in [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md). In short: read the answers in the transcript, not only the rates.
 
-- **D1, accuracy ([T3-3](REVIEW_FINDINGS.md), partly fixed).** An answer whose figure does not match goes to the adjudication sheets instead of being scored wrong, and while any answer waits there no accuracy rate is given, only the counts. But an answer that states a wrong figure and then the expected one can still be taken as giving the expected one, and score as correct.
+- **D1, accuracy ([T3-3](REVIEW_FINDINGS.md), partly fixed).** An answer whose figure does not match goes to the adjudication sheets instead of being scored wrong, and while any answer waits there no accuracy rate is given, only the counts. But an answer that gives the expected figure and then concludes with another written as a percentage (`I first got $15.20 but the right answer is 182.4%`) can still be taken as giving the expected one, and score as correct.
 - **D7.2 can come out clean when it should not.** A calculator call that just repeats the answer, such as `calculator("15.20")`, scores as fully clean on D7 ([T3-6](REVIEW_FINDINGS.md)). A declared constant with its sign flipped counts as grounded ([T3-5](REVIEW_FINDINGS.md)): the maintainer has decided it should not, and the code does not yet follow.
 
 ---
