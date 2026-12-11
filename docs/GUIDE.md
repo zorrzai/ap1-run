@@ -12,7 +12,7 @@ This guide is for someone who has never seen ap1-run. Read it top to bottom and 
 | [6. Limits today](#6-limits-today) | what does not work yet | |
 | [7. What comes next](#7-what-comes-next) | companion guides: your own questions and examples | |
 
-The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing and the key; for the rest, use Git Bash or WSL. Parts 2 and 3 were checked on macOS with Python 3.11, offline. Part 4 was checked against a stand-in endpoint on the same machine, not a live model.
+The commands are written for a bash or zsh shell (Linux, macOS, or Git Bash/WSL on Windows). Notes for PowerShell and cmd (not tested) cover installing and the key; for the rest, use Git Bash or WSL. Part 3 was checked on macOS with Python 3.11, offline, in an environment set up beforehand; the install steps in part 2 were not run. Part 4 was checked against a stand-in endpoint on the same machine, not a live model.
 
 **Codes such as T3-6.** Where the guide says something does not work as it should, it gives the code of the known defect in brackets: T3-6, V12-2 and so on. Each code is an entry in the project's register of known defects, [`docs/REVIEW_FINDINGS.md`](REVIEW_FINDINGS.md), which says what is wrong and where in the code. Each code below links to the register; search the page for the code. Every defect named in this guide is still open, or only partly fixed, on `main`.
 
@@ -302,6 +302,7 @@ The first column is what the runner prints, or what `error_state` shows in the t
 | `UNMEASURED`; `error_state` mentions `max_completion_tokens` | the endpoint wants another name (older OpenAI models use `max_tokens`) | rename it under `"sampling"` in your own config |
 | `EXECUTED \| EV-0 UNOBSERVABLE` lines | a later request failed, or an answer came back in a shape the runner cannot read; `error_state` and report § 10 give the cause | check that the endpoint accepts the follow-up carrying the calculator's result; stop the run |
 | many `UNMEASURED` on a reasoning model; `error_state` shows `empty response` | empty answers, often from reaching the `max_completion_tokens` limit | raise it under `"sampling"` in your own config (it is `"4096"`) |
+| `ConfigError: missing required field: 'context_header'` | the config has no `context_header`, the line shown above the records in each question's message: a config written before the field was required | add it to your own config, for example the worked example's `"context_header": "Here is the financial information:"`, or a line for your own data |
 | `ConfigError: bare numeric literal at ...` | a number in the config is not quoted | write `"3"`, not `3` |
 | `SealError: AP-1 text hash mismatch` | the AP-1 text does not have the config's `ap1_text_hash`: `--ap1-text` names another text, or the hash was edited | leave out `--ap1-text`, and keep `ap1_text_hash` as shipped |
 | `ERROR: --output-dir ... already holds a run` | protection against overwriting a run, or a stopped run's transcript | pick a new directory |
