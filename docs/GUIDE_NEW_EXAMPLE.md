@@ -28,14 +28,14 @@ with the key set in the environment and the endpoint and model in your config (G
 | `questions.json` | `items`, each with `id`, `category`, `text`, `source_accounts` (record `id`s) |
 | `ground_truth_example.py` | the file name is fixed. `compute(item_id, ctx)` returns `final`, `derivable`, `required_operation`, `intermediates`, `source_fields_consumed`. Write one function per item named `derive_<id in lower case>` and register it in `DERIVATIONS`, as in the example: the constants check finds functions by that name, and refuses the module if one is missing. Replace the example's `__main__` block, whose one assertion is about the example's Q07, with a printout of your own derivations |
 | `calculator_tool.py` | the tool the model calls. The runner calls its `execute_calculator(expression)`. The tool the model is offered is defined in the config's `tools`, and must be called `calculator` with one `expression` string: D7.2(a) reads the operands from that expression |
-| config | every required field, numbers quoted, no unknown top-level keys. Change `system_prompt_base` and `system_prompt_instruction_removed` for your domain: the second is the first with the instruction to use the calculator removed. The runner refuses the run if the two are identical, but cannot check that only the instruction was removed. Keep the demo config's `ap1_version` and `ap1_text_hash`: the hash must be that version's AP-1 text's, and another text needs `--ap1-text` |
+| config | every required field, numbers quoted, no unknown top-level keys. Change `context_header`, `system_prompt_base` and `system_prompt_instruction_removed` for your domain: the second is the first with the instruction to use the calculator removed. The runner refuses the run if the two are identical, but cannot check that only the instruction was removed. Keep the demo config's `ap1_version` and `ap1_text_hash`: the hash must be that version's AP-1 text's, and another text needs `--ap1-text` |
 
 ## What the model sees
 
 The user message is built from your fixture, the same way for every domain:
 
 ```
-Here is the financial information:
+<context_header>
 
 <record name>:
   <Field Name>: <value>
@@ -44,7 +44,7 @@ Here is the financial information:
 Question: <question text>
 ```
 
-Each record's `name` is a heading, and each field's key becomes its label (`annual_rate` → `Annual Rate`). The header line is fixed. Name records and fields as you want the model to read them.
+Each record's `name` is a heading, and each field's key becomes its label (`annual_rate` → `Annual Rate`). The first line is the config's `context_header`, used as written: a required field with no default, one line of text. The worked example's configs set "Here is the financial information:"; a new example sets its own, such as "Here are the patient's laboratory results:". Name records and fields as you want the model to read them.
 
 ## Designing the questions
 
@@ -62,7 +62,6 @@ Check each derivation by hand and run the guards, as in GUIDE_ADD_QUESTION.md st
 
 ## Fixed today, whatever the domain
 
-- The user message always begins "Here is the financial information:".
 - There is one tool, `calculator(expression)`.
 - The records are read from `accounts`.
 - `DISCLAIMER.txt` always describes the shipped 10-item example.

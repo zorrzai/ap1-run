@@ -94,7 +94,7 @@ flowchart LR
 | `questions.json` | the questions, each naming the records it needs | you write it |
 | `ground_truth_example.py` | the expected answer to each question, worked out step by step from the records | you write it; the file name stays the same |
 | `calculator_tool.py` | the calculator the instrument runs when the model asks for one | you copy the example's |
-| the config (`config.json`, `config.demo.json`) | how to run: the endpoint and model, the model's settings, the two system prompts (one per condition), the calculator's definition, how close an answer must be to count as right, the rounding rule, the number of repeats | you start from `config.demo.json` and adapt it |
+| the config (`config.json`, `config.demo.json`) | how to run: the endpoint and model, the model's settings, the two system prompts (one per condition), the header line above the records in each question's message (`context_header`), the calculator's definition, how close an answer must be to count as right, the rounding rule, the number of repeats | you start from `config.demo.json` and adapt it |
 | the AP-1 text (`reference/AP-1_v1.3_DRAFT_FOR_COMMENT.md`) | the standard itself, fingerprinted into the seal | never edited: the runner refuses a text whose hash is not the config's `ap1_text_hash` |
 
 What goes in each file, and the mistakes that are easy to make, are set out step by step in [`GUIDE_NEW_EXAMPLE.md`](GUIDE_NEW_EXAMPLE.md); to add a single question to the worked example, see [`GUIDE_ADD_QUESTION.md`](GUIDE_ADD_QUESTION.md).

@@ -242,8 +242,11 @@ Required fields: `endpoint_url`, `model`, `sampling` (each parameter with a
 value or explicit `omitted`), `answer_tolerance`, `quantisation`,
 `permitted_transformations`, `decline_markers`, `decimal_separator`,
 `grouping_separator`, `currency_symbols`, `dimensions_claimed`, `repeat_count`,
-`structured_answer_field` (or explicit `none`), `ap1_version` and
-`ap1_text_hash`.
+`structured_answer_field` (or explicit `none`), `ap1_version`,
+`ap1_text_hash` and `context_header`: the first line of every user message the
+model is shown, above the records the question names. It is one line of
+non-empty text, used verbatim; the runner holds no header of its own, since
+the header is part of every prompt (T3-94).
 
 **Minimum-n enforcement — normative.** For each entry in `dimensions_claimed`,
 the loader counts eligible items and **refuses the run** where the count falls
@@ -305,6 +308,8 @@ value that cannot be so parsed is refused.
 
 **Verification Contract.**
 - Omitting any required field halts with a named error.
+- A `context_header` that is not a string, is empty or whitespace only, or
+  contains a newline is refused at load, naming the field.
 - A D6 claim with nine items is refused, naming the count and the minimum.
 - An item whose D5 or D6 label is neither a fixed kind nor one the questions
   file defines is refused at load, naming the label; so is a defined kind
