@@ -1365,8 +1365,17 @@ Grouped by severity, in ID order.
   `src/ap1_run/execution/engine.py:507` (`_build_messages`) and `ap1_inspect/task.py:84`
   (`_build_dataset`)
 - Breaks: SPEC R0.1 ("Every field required; no defaults for anything affecting a result")
-- Addressed by: fixed; commits 9021cece; test
-  `tests/unit/foundation/test_config.py::test_load_config_context_header_missing_refused`; note:
+- Addressed by: fixed; commits 9021cece, 04cb409f; tests
+  `tests/unit/foundation/test_config.py::test_load_config_context_header_missing_refused`,
+  `tests/unit/foundation/test_config.py::test_load_config_context_header_kept_verbatim`,
+  `tests/unit/foundation/test_config.py::test_load_config_context_header_bad_value_refused`,
+  `tests/unit/foundation/test_config.py::test_load_config_context_header_unicode_line_break_refused`,
+  `tests/unit/foundation/test_config.py::test_example_configs_keep_the_published_header`,
+  `tests/unit/execution/test_context.py::test_format_fixture_context_header_is_the_one_given`,
+  `tests/unit/execution/test_context.py::test_format_fixture_context_header_is_required`,
+  `tests/unit/execution/test_engine.py::test_build_messages_user_text_begins_with_the_configured_header`,
+  `tests/unit/execution/test_engine.py::test_build_messages_without_context_header_raises`,
+  `tests/inspect/test_task.py::test_dataset_prompt_begins_with_the_configured_header`; note:
   the header is the required config field `context_header`; the example configs set the old
   string, so the worked example's prompts are unchanged
 

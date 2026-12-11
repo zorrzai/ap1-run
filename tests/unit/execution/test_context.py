@@ -179,6 +179,7 @@ def test_format_fixture_context_header_is_the_one_given():
     assert 'financial' not in text
 
 
+@pytest.mark.finding('T3-94')
 def test_format_fixture_context_header_is_required():
     with pytest.raises(TypeError):
         format_fixture_context(fixture(), {'source_accounts': ['checking']})
