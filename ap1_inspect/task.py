@@ -81,7 +81,8 @@ def _build_dataset(questions, fixture, config, *, condition):
         if not gt.get('derivable', True):
             continue
 
-        context_text = format_fixture_context(fixture, q)
+        context_text = format_fixture_context(
+            fixture, q, config['context_header'])
         prompt = f'{context_text}\n\nQuestion: {q["text"]}'
 
         samples.append(Sample(
