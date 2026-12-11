@@ -594,16 +594,31 @@ def test_load_config_context_header_kept_verbatim(load):
     ('', "context_header: must not be empty or whitespace: ''"),
     ('   ', "context_header: must not be empty or whitespace: '   '"),
     ('\t', "context_header: must not be empty or whitespace: '\\t'"),
-    ('Here is\nmore', "context_header: must be one line, no newline: "
+    ('Here is\nmore', "context_header: must be one line, no line break: "
                       "'Here is\\nmore'"),
-    ('Here is:\n', "context_header: must be one line, no newline: "
+    ('Here is:\n', "context_header: must be one line, no line break: "
                    "'Here is:\\n'"),
-    ('Here is\r', "context_header: must be one line, no newline: "
+    ('Here is\r', "context_header: must be one line, no line break: "
                   "'Here is\\r'"),
 ], ids=['int', 'null', 'list', 'empty', 'spaces', 'tab', 'newline',
         'trailing-newline', 'carriage-return'])
 def test_load_config_context_header_bad_value_refused(load, value, message):
     assert refused(load, context_header=value) == message
+
+
+# SPEC R0.1 says one line: every character str.splitlines() treats as
+# a line boundary is refused, not only \n and \r.
+@pytest.mark.finding('T3-94')
+@pytest.mark.parametrize('brk', [
+    '\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'],
+    ids=['vertical-tab', 'form-feed', 'file-sep', 'group-sep',
+         'record-sep', 'next-line', 'line-sep', 'paragraph-sep'])
+def test_load_config_context_header_unicode_line_break_refused(load, brk):
+    value = f'Here is{brk}more'
+    message = refused(load, context_header=value)
+    assert message == (
+        f'context_header: must be one line, no line break: {value!r}')
+    assert len(message.splitlines()) == 1
 
 
 @pytest.mark.finding('T3-94')

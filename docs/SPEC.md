@@ -309,7 +309,9 @@ value that cannot be so parsed is refused.
 **Verification Contract.**
 - Omitting any required field halts with a named error.
 - A `context_header` that is not a string, is empty or whitespace only, or
-  contains a newline is refused at load, naming the field.
+  contains a line break is refused at load, naming the field. A line break
+  is any character Python's `str.splitlines()` ends a line at: `\n`, `\r`,
+  `\v`, `\f`, `\x1c`, `\x1d`, `\x1e`, `\x85`, U+2028 and U+2029.
 - A D6 claim with nine items is refused, naming the count and the minimum.
 - An item whose D5 or D6 label is neither a fixed kind nor one the questions
   file defines is refused at load, naming the label; so is a defined kind

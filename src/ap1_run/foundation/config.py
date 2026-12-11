@@ -331,21 +331,29 @@ def _validate_dimensions(dims):
                 f'Defined: {", ".join(DIMENSIONS)}')
 
 
+# Every character str.splitlines() treats as a line boundary: a
+# context_header containing any of them is not one line.
+_LINE_BOUNDARIES = frozenset(
+    '\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+
+
 def _validate_context_header(header):
     """Refuse a context_header that is not one non-empty line of text.
     The header is the first line of every user message the model sees
     (execution/context.py), so it affects every result; it has no
-    default (SPEC R0.1). A newline would let the config add lines to
-    the context block, so it is refused."""
+    default (SPEC R0.1). A line break would let the config add lines to
+    the context block, so any character str.splitlines() treats as a
+    line boundary is refused (_LINE_BOUNDARIES), not only \\n and \\r."""
     if not isinstance(header, str):
         raise ConfigError(
             f'context_header: expected a string, got {type(header).__name__}')
     if not header.strip():
         raise ConfigError(
             f'context_header: must not be empty or whitespace: {header!r}')
-    if '\n' in header or '\r' in header:
+    if (len(header.splitlines()) != 1
+            or any(ch in _LINE_BOUNDARIES for ch in header)):
         raise ConfigError(
-            f'context_header: must be one line, no newline: {header!r}')
+            f'context_header: must be one line, no line break: {header!r}')
 
 
 def _validate_d2_declared(declared):
