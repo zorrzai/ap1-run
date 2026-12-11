@@ -1354,6 +1354,18 @@ Grouped by severity, in ID order.
 - Where: `findings/FINDINGS.template.md:49-54`; `findings/FINDINGS.md:49-54`;
   `tests/regression/golden/tool_generate_findings/findings__FINDINGS.md:49-54`
 
+**T3-94 · medium · SPEC R0.1: the user message header is hard-coded, a default that affects a result**
+- What's wrong: every user message the model sees begins "Here is the financial information:",
+  a string fixed in the code rather than declared in the config. It is part of the prompt, so it
+  affects every result, and SPEC R0.1 allows no defaults for anything affecting a result (compare
+  T3-51). A config cannot change it or state it: an example in another domain still tells the
+  model its data is financial, and the sealed config does not record the header the model saw.
+- Where: `context.py:70` (`format_fixture_context`)
+- After the reorg: `src/ap1_run/execution/context.py:94` (`format_fixture_context`), called from
+  `src/ap1_run/execution/engine.py:507` (`_build_messages`) and `ap1_inspect/task.py:84`
+  (`_build_dataset`)
+- Breaks: SPEC R0.1 ("Every field required; no defaults for anything affecting a result")
+
 ---
 
 ## V12: gaps against AP-1 v1.2
