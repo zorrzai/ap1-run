@@ -1365,6 +1365,10 @@ Grouped by severity, in ID order.
   `src/ap1_run/execution/engine.py:507` (`_build_messages`) and `ap1_inspect/task.py:84`
   (`_build_dataset`)
 - Breaks: SPEC R0.1 ("Every field required; no defaults for anything affecting a result")
+- Addressed by: fixed; commits 9021cece; test
+  `tests/unit/foundation/test_config.py::test_load_config_context_header_missing_refused`; note:
+  the header is the required config field `context_header`; the example configs set the old
+  string, so the worked example's prompts are unchanged
 
 ---
 
