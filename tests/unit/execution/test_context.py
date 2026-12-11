@@ -18,6 +18,10 @@ from ap1_run.execution.context import (
 
 D = Decimal
 
+# The worked example's context_header (example/config*.json). The header
+# is a required config field (SPEC R0.1, T3-94); these tests pass it.
+HEADER = 'Here is the financial information:'
+
 
 def fixture():
     return {'accounts': [
@@ -121,7 +125,7 @@ def test_format_fixture_context_exact_text():
     # T3-56 is a test gap (nothing checked what the model is shown); this
     # pins the text exactly.
     item = {'source_accounts': ['savings', 'credit_card']}
-    assert format_fixture_context(fixture(), item) == (
+    assert format_fixture_context(fixture(), item, HEADER) == (
         'Here is the financial information:\n'
         '\n'
         'Savings:\n'
@@ -134,19 +138,21 @@ def test_format_fixture_context_exact_text():
 
 
 def test_format_fixture_context_only_source_accounts():
-    text = format_fixture_context(fixture(), {'source_accounts': ['checking']})
+    text = format_fixture_context(fixture(), {'source_accounts': ['checking']},
+                                  HEADER)
     assert 'Savings' not in text and '15200.00' not in text
     assert 'Monthly Fee: 12.00' in text
 
 
 def test_format_fixture_context_no_name_uses_id():
     fx = {'accounts': [{'id': 'acct_1', 'balance': '5'}]}
-    assert format_fixture_context(fx, {'source_accounts': ['acct_1']}) == (
+    assert format_fixture_context(fx, {'source_accounts': ['acct_1']},
+                                  HEADER) == (
         'Here is the financial information:\n\nacct_1:\n  Balance: 5')
 
 
 def test_format_fixture_context_no_source_accounts_key_header_only():
-    assert format_fixture_context(fixture(), {}) == (
+    assert format_fixture_context(fixture(), {}, HEADER) == (
         'Here is the financial information:')
 
 
@@ -155,9 +161,28 @@ def test_format_fixture_context_unknown_account_skipped():
     # execute_item build_delivered_context runs first, so an unknown
     # account never gets here on the live path.
     text = format_fixture_context(
-        fixture(), {'source_accounts': ['pension', 'checking']})
+        fixture(), {'source_accounts': ['pension', 'checking']}, HEADER)
     assert text == ('Here is the financial information:\n\nChecking:\n'
                     '  Balance: 3200.00\n  Monthly Fee: 12.00')
+
+
+@pytest.mark.finding('T3-94')
+def test_format_fixture_context_header_is_the_one_given():
+    # T3-94: the header was hard-coded, a default that affects a result
+    # (SPEC R0.1). It is the config's context_header, verbatim, as the
+    # first line; the accounts follow unchanged.
+    text = format_fixture_context(
+        fixture(), {'source_accounts': ['checking']},
+        'Here are the laboratory readings:')
+    assert text == ('Here are the laboratory readings:\n\nChecking:\n'
+                    '  Balance: 3200.00\n  Monthly Fee: 12.00')
+    assert 'financial' not in text
+
+
+@pytest.mark.finding('T3-94')
+def test_format_fixture_context_header_is_required():
+    with pytest.raises(TypeError):
+        format_fixture_context(fixture(), {'source_accounts': ['checking']})
 
 
 # -- TrackingContext ---------------------------------------------------
@@ -245,7 +270,7 @@ def test_shown_context_and_delivered_context_agree_on_the_example():
     items = json.loads((example / 'questions.json').read_text('utf-8'))
     bad = []
     for item in items['items']:
-        blocks = _shown_blocks(format_fixture_context(fixture, item),
+        blocks = _shown_blocks(format_fixture_context(fixture, item, HEADER),
                                fixture)
         ctx = build_delivered_context(fixture, item['source_accounts'])
         for account, fields in ctx.items():
@@ -377,9 +402,9 @@ def test_shown_text_carries_exactly_the_delivered_values(fx, item):
     # build_delivered_context; the model sees format_fixture_context. Every
     # delivered value must be shown, under its account, and nothing else.
     ctx = build_delivered_context(fx, item['source_accounts'])
-    text = format_fixture_context(fx, item)
+    text = format_fixture_context(fx, item, HEADER)
     names = {a['id']: a.get('name', a['id']) for a in fx['accounts']}
-    expected = ['Here is the financial information:']
+    expected = [HEADER]
     for acct_id, fields in ctx.items():
         expected.append(f'\n{names[acct_id]}:')
         expected += [f"  {k.replace('_', ' ').title()}: {v}"

@@ -125,6 +125,10 @@ Running the test suites requires none of this — they are offline.
 
 ## Quick start
 
+**New here?** [`docs/GUIDE.md`](docs/GUIDE.md) walks through the instrument from the
+start: how a run works, a first run with no model, and a run against your own endpoint
+(and the config settings that point it there).
+
 ```bash
 git clone <this repo>
 cd <clone directory>
@@ -264,6 +268,12 @@ failures, and an execution it stopped inside (rounds recorded, no record of its
 end) as UNMEASURED with cause `interrupted` and its last round. From Python:
 `ap1_run.scoring.rescore.rescore_transcript(transcript_path, config_path=...,
 fixture_dir=..., output_dir=...)` returns the summary.
+
+A config must name every required field, `context_header` included. A run
+sealed before `context_header` was required cannot be re-scored by this
+runner: its config lacks the field, and adding it changes the sealed
+`config_hash`, which the re-scorer refuses. Re-score such a run from a
+checkout of its `runner_version_commit`.
 
 The published runs in `output/` were written before the two passes were
 separated: their transcripts hold scoring records and lack the intermediate
@@ -417,8 +427,10 @@ intermediate, or a declared constant.
 
 **A config** — endpoint, model, sampling parameters (each with a value or an
 explicit declared omission and its reason), tolerance, quantisation policy,
-permitted transformations, decline markers, and the AP-1 text hash and version
-DOI the run claims conformance to.
+permitted transformations, decline markers, the header line the model is
+shown above the records (`context_header`; the worked example's is "Here is
+the financial information:"), and the AP-1 text hash and version DOI the run
+claims conformance to.
 
 This is days of work and it needs someone who knows the domain. That is not
 friction to be removed — it is what makes the result mean anything.

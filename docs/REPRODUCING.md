@@ -84,6 +84,10 @@ the config file alone (only `AP1_SMOKE_API_KEY` is read from the
 environment). Each published model has its own configuration:
 `example/config_mini.json` (gpt-4.1-mini) and `example/config_sol.json`
 (gpt-5.6-sol), e.g. `ap1-run --config example/config_sol.json`.
+The current runner also requires `context_header`, the first line of each
+user message, which the published runs' code hard-coded (T3-94): both
+configs set it to that line, "Here is the financial information:", and a
+config without it is refused.
 
 ## Verifying the published artifacts
 
