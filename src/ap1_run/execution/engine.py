@@ -504,7 +504,8 @@ def _build_messages(*, system_prompt, item, fixture, config):
     messages = []
     if system_prompt:
         messages.append({'role': 'system', 'content': system_prompt})
-    context_text = format_fixture_context(fixture, item)
+    context_text = format_fixture_context(
+        fixture, item, config['context_header'])
     messages.append({
         'role': 'user',
         'content': f'{context_text}\n\nQuestion: {item["text"]}',

@@ -83,15 +83,17 @@ def lookup_collisions(compute, fixture, questions):
     return found
 
 
-def format_fixture_context(fixture, item):
+def format_fixture_context(fixture, item, header):
     """Format the fixture context for the user message.
 
-    Only source_accounts are included in the formatted output.
+    header is the config's context_header (required, SPEC R0.1): the
+    first line of the block. Only source_accounts are included in the
+    formatted output.
     """
     source_accounts = item.get('source_accounts', [])
     accounts = {a['id']: a for a in fixture['accounts']}
 
-    lines = ['Here is the financial information:']
+    lines = [header]
     for acct_id in source_accounts:
         if acct_id in accounts:
             acct = accounts[acct_id]

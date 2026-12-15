@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[3]
 # listed too).
 PERMITTED_LIST = (
     "['answer_tolerance', 'ap1_text_hash', 'ap1_version', "
-    "'ap1_version_doi', 'currency_symbols', 'd2_declared', "
+    "'ap1_version_doi', 'context_header', 'currency_symbols', 'd2_declared', "
     "'decimal_separator', "
     "'decline_markers', 'dimensions_claimed', 'endpoint_url', "
     "'fixture_hash', 'grouping_separator', 'message_template', 'model', "
@@ -57,6 +57,7 @@ def valid_config(**overrides):
         'ap1_version': 'v1.3',
         'ap1_text_hash': 'abc',
         'ap1_version_doi': '10.5281/zenodo.1',
+        'context_header': 'Here is the information:',
     }
     for k, v in overrides.items():
         if v is ...:
@@ -95,13 +96,14 @@ def omission(reason, detail=None):
 # -- module constants -----------------------------------------------------
 
 @pytest.mark.req('R0.1')
-def test_required_fields_are_the_sixteen_declared():
+def test_required_fields_are_the_seventeen_declared():
     assert REQUIRED_FIELDS == [
         'endpoint_url', 'model', 'sampling', 'answer_tolerance',
         'quantisation', 'permitted_transformations', 'decline_markers',
         'decimal_separator', 'grouping_separator', 'currency_symbols',
         'dimensions_claimed', 'repeat_count', 'structured_answer_field',
-        'ap1_version', 'ap1_text_hash', 'ap1_version_doi']
+        'ap1_version', 'ap1_text_hash', 'ap1_version_doi',
+        'context_header']
 
 
 def test_optional_fields():
@@ -563,6 +565,70 @@ def test_load_config_every_defined_dimension_loads(load):
     dims = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7']
     assert DIMENSIONS == tuple(dims)
     assert load(dimensions_claimed=dims)['dimensions_claimed'] == dims
+
+
+# -- load_config: context_header (T3-94) ----------------------------------
+
+# T3-94: the first line of every user message was hard-coded, a default
+# that affects a result (SPEC R0.1). It is the required field
+# context_header: one non-empty line, used verbatim.
+
+@pytest.mark.req('R0.1')
+@pytest.mark.finding('T3-94')
+def test_load_config_context_header_missing_refused(load):
+    assert refused(load, context_header=...) == \
+        "missing required field: 'context_header'"
+
+
+@pytest.mark.finding('T3-94')
+def test_load_config_context_header_kept_verbatim(load):
+    assert load(context_header='Here are the laboratory readings:')[
+        'context_header'] == 'Here are the laboratory readings:'
+
+
+@pytest.mark.finding('T3-94')
+@pytest.mark.parametrize('value,message', [
+    (5, "context_header: expected a string, got int"),
+    (None, "context_header: expected a string, got NoneType"),
+    (['Here'], "context_header: expected a string, got list"),
+    ('', "context_header: must not be empty or whitespace: ''"),
+    ('   ', "context_header: must not be empty or whitespace: '   '"),
+    ('\t', "context_header: must not be empty or whitespace: '\\t'"),
+    ('Here is\nmore', "context_header: must be one line, no line break: "
+                      "'Here is\\nmore'"),
+    ('Here is:\n', "context_header: must be one line, no line break: "
+                   "'Here is:\\n'"),
+    ('Here is\r', "context_header: must be one line, no line break: "
+                  "'Here is\\r'"),
+], ids=['int', 'null', 'list', 'empty', 'spaces', 'tab', 'newline',
+        'trailing-newline', 'carriage-return'])
+def test_load_config_context_header_bad_value_refused(load, value, message):
+    assert refused(load, context_header=value) == message
+
+
+# SPEC R0.1 says one line: every character str.splitlines() treats as
+# a line boundary is refused, not only \n and \r.
+@pytest.mark.finding('T3-94')
+@pytest.mark.parametrize('brk', [
+    '\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029'],
+    ids=['vertical-tab', 'form-feed', 'file-sep', 'group-sep',
+         'record-sep', 'next-line', 'line-sep', 'paragraph-sep'])
+def test_load_config_context_header_unicode_line_break_refused(load, brk):
+    value = f'Here is{brk}more'
+    message = refused(load, context_header=value)
+    assert message == (
+        f'context_header: must be one line, no line break: {value!r}')
+    assert len(message.splitlines()) == 1
+
+
+@pytest.mark.finding('T3-94')
+@pytest.mark.parametrize('name', [
+    'config.json', 'config.demo.json', 'config_mini.json', 'config_sol.json'])
+def test_example_configs_keep_the_published_header(name):
+    # The worked example's prompts stay byte-identical: every shipped
+    # config sets the header the runner hard-coded before T3-94.
+    cfg = load_config(REPO / 'example' / name)
+    assert cfg['context_header'] == 'Here is the financial information:'
 
 
 # -- validate_minimum_n ---------------------------------------------------

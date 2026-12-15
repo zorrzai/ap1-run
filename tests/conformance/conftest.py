@@ -19,6 +19,7 @@ def minimal_config(**overrides):
         'repeat_count': '3', 'structured_answer_field': 'none',
         'ap1_version': 'v1.3',
         'ap1_text_hash': 'abc', 'ap1_version_doi': 'doi:test',
+        'context_header': 'Here is the information:',
     }
     for key, value in overrides.items():
         if value is None:

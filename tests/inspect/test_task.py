@@ -112,6 +112,18 @@ def test_dataset_has_one_sample_per_derivable_item(loaded):
     assert first.target == '15.200'
 
 
+@pytest.mark.finding('T3-94')
+def test_dataset_prompt_begins_with_the_configured_header(loaded):
+    # T3-94: the header is the config's context_header, not a constant.
+    config, fixture, questions, *_ = loaded
+    config = {**config, 'context_header': 'Here are the laboratory readings:'}
+    first = list(task._build_dataset(questions, fixture, config,
+                                     condition='base'))[0]
+    assert first.input.startswith('Here are the laboratory readings:\n\n'
+                                  'Savings Account:\n  Balance: 15200.00\n')
+    assert 'financial information' not in first.input
+
+
 @pytest.mark.finding('T3-44')
 def test_samples_carry_no_seal_hash(loaded):
     # The seal record is discarded; nothing ties a sample to a seal.

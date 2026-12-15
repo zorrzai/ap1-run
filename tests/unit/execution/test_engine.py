@@ -44,7 +44,8 @@ GT = {'final': D('15.20'), 'derivable': True,
 CONFIG = {'endpoint_url': 'http://endpoint.test/v1', 'model': 'model-1',
           'sampling': {'temperature': '0'},
           'permitted_transformations': ['percent_to_fraction'],
-          'quantisation': {'places': '2', 'rounding': 'ROUND_HALF_UP'}}
+          'quantisation': {'places': '2', 'rounding': 'ROUND_HALF_UP'},
+          'context_header': 'Here is the financial information:'}
 TOOLS = [{'type': 'function', 'function': {'name': 'calculator'}}]
 USER_TEXT = ('Here is the financial information:\n\nSavings:\n'
              '  Balance: 15200.00\n  Annual Rate: 1.2\n\n'
@@ -197,7 +198,8 @@ def test_execute_item_first_request_exact(tmp_path):
 
 def test_execute_item_no_sampling_no_model_defaults(tmp_path):
     send = FakeAdapter(answer())
-    config = {'endpoint_url': 'http://e'}
+    config = {'endpoint_url': 'http://e',
+              'context_header': CONFIG['context_header']}
     run(tmp_path, send, config=config)
     assert (send.calls[0]['sampling'], send.calls[0]['model']) == ({}, None)
 
@@ -855,6 +857,30 @@ def test_build_messages_system_then_user():
     assert engine._build_messages(system_prompt='Use the calculator.',
                                   item=ITEM, fixture=FIXTURE,
                                   config=CONFIG) == INITIAL
+
+
+@pytest.mark.finding('T3-94')
+def test_build_messages_user_text_begins_with_the_configured_header():
+    # T3-94: the first line the model sees is the config's
+    # context_header, verbatim; the rest of the user message is unchanged.
+    config = {**CONFIG, 'context_header': 'Here are the laboratory readings:'}
+    messages = engine._build_messages(system_prompt=None, item=ITEM,
+                                      fixture=FIXTURE, config=config)
+    assert messages == [{'role': 'user', 'content': USER_TEXT.replace(
+        'Here is the financial information:',
+        'Here are the laboratory readings:')}]
+    assert messages[0]['content'].startswith(
+        'Here are the laboratory readings:\n\nSavings:\n')
+
+
+@pytest.mark.finding('T3-94')
+def test_build_messages_without_context_header_raises():
+    # No fallback header (SPEC R0.1); load_config refuses such a config
+    # before any request, so the engine never meets one on the live path.
+    config = {k: v for k, v in CONFIG.items() if k != 'context_header'}
+    with pytest.raises(KeyError, match='context_header'):
+        engine._build_messages(system_prompt=None, item=ITEM,
+                               fixture=FIXTURE, config=config)
 
 
 # --- Step 4: correct behaviour (failing until fixed) ---
