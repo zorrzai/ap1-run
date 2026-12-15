@@ -44,11 +44,11 @@ The user message is built from your fixture, the same way for every domain:
 Question: <question text>
 ```
 
-Each record's `name` is a heading, and each field's key becomes its label (`annual_rate` → `Annual Rate`). The first line is the config's `context_header`, used as written: a required field with no default, one line of text. The worked example's configs set "Here is the financial information:"; a new example sets its own, such as "Here are the patient's laboratory results:". Name records and fields as you want the model to read them.
+Each record's `name` is a heading, used as written. The first line is the config's `context_header`, used as written: a required field with no default, one line of text. The worked example's configs set "Here is the financial information:"; a new example sets its own, such as "Here are the patient's laboratory results:". Name records and fields as you want the model to read them. Each field's key becomes its label with underscores turned into spaces and each word capitalised (`str.title()`, `src/ap1_run/execution/context.py:103`): `annual_rate` → `Annual Rate`, `hba1c` → `Hba1C`, so acronyms do not survive.
 
 ## Designing the questions
 
-- **Chain the derivations**: three or more operations over six or fewer fields. A one-step question cannot exercise operand provenance.
+- **Chain the derivations**: three or more operations over six or fewer fields. A one-step question checks only that its operands are source values; a chain also checks that intermediate results are carried through.
 - **Don't put direction in a magnitude.** A liability stored as `-2400.00` makes a system that computes on the magnitude pass `2400`, which is nowhere in the context and resolves as originated. In the worked example this one cause produced 524 originated operands over two thousand executions. Store `{"balance": "2400.00", "direction": "liability"}`.
 - **Declare constants and transformations before the run**, as in GUIDE_ADD_QUESTION.md.
 - **Size.** For trying the instrument out, a handful of questions and 3 repeats is fine. For a result meant to count, AP-1 asks for at least 40 items for D1, no category claim with fewer than 10 items (AP-1 v1.3 § 11.1 and the D1 method), and at least 50 repeats for D2 (the D2 method).

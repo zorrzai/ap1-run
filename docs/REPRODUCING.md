@@ -87,7 +87,9 @@ environment). Each published model has its own configuration:
 The current runner also requires `context_header`, the first line of each
 user message, which the published runs' code hard-coded (T3-94): both
 configs set it to that line, "Here is the financial information:", and a
-config without it is refused.
+config without it is refused. A new run's `config_hash`, `runner_source_hash`
+and `seal_hash`, and its resolved config in report §2, differ from the
+published runs', while the prompts sent are byte-identical.
 
 ## Verifying the published artifacts
 

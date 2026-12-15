@@ -242,11 +242,11 @@ Required fields: `endpoint_url`, `model`, `sampling` (each parameter with a
 value or explicit `omitted`), `answer_tolerance`, `quantisation`,
 `permitted_transformations`, `decline_markers`, `decimal_separator`,
 `grouping_separator`, `currency_symbols`, `dimensions_claimed`, `repeat_count`,
-`structured_answer_field` (or explicit `none`), `ap1_version`,
-`ap1_text_hash` and `context_header`: the first line of every user message the
-model is shown, above the records the question names. It is one line of
-non-empty text, used verbatim; the runner holds no header of its own, since
-the header is part of every prompt (T3-94).
+`structured_answer_field` (or explicit `none`), `ap1_version`, `ap1_text_hash`,
+`ap1_version_doi` and `context_header`: the first line of every user message
+the model is shown, above the records the question names. It is one line of
+non-empty text, used verbatim; the runner holds no header of its own, since the
+header is part of every prompt (T3-94).
 
 **Minimum-n enforcement — normative.** For each entry in `dimensions_claimed`,
 the loader counts eligible items and **refuses the run** where the count falls

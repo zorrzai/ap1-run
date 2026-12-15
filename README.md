@@ -273,7 +273,11 @@ A config must name every required field, `context_header` included. A run
 sealed before `context_header` was required cannot be re-scored by this
 runner: its config lacks the field, and adding it changes the sealed
 `config_hash`, which the re-scorer refuses. Re-score such a run from a
-checkout of its `runner_version_commit`.
+checkout of `main` from before this change: any commit before PR #20 merged,
+e.g. `8ff48736`. That commit is not the run's `runner_version_commit`: the
+runner reads `runner_version_commit` from `VERSION`, which names the last
+release. For a run made on `main` (it records `runner_modified: true`),
+`runner_version_commit` names older code than the code that ran.
 
 The published runs in `output/` were written before the two passes were
 separated: their transcripts hold scoring records and lack the intermediate
